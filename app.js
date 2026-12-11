@@ -124,6 +124,33 @@ try {
 } catch (e) { /* sin almacenamiento: la página funciona igual */ }
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {} };
 
+/* ---------- de dónde viene la visita ---------- */
+// Los anuncios enlazan con ?src=tiktok, ?src=fb, etc. Se guarda el primer origen y se escribe en el mensaje de WhatsApp.
+const ORIGENES = { tiktok: 'TikTok', tt: 'TikTok', fb: 'Facebook', facebook: 'Facebook', ig: 'Instagram', instagram: 'Instagram', google: 'Google', wa: 'WhatsApp', whatsapp: 'WhatsApp' };
+const CLAVE_ORIGEN = 'elemental-vacacional-origen';
+function detectarOrigen() {
+  const q = new URLSearchParams(location.search);
+  const src = (q.get('src') || q.get('utm_source') || '').toLowerCase().trim();
+  if (src) return ORIGENES[src] || src.slice(0, 30);
+  if (q.has('ttclid')) return 'TikTok';
+  if (q.has('fbclid')) return 'Facebook';
+  if (q.has('gclid')) return 'Google';
+  const ref = document.referrer.toLowerCase();
+  if (ref.includes('tiktok')) return 'TikTok';
+  if (ref.includes('instagram')) return 'Instagram';
+  if (ref.includes('facebook') || ref.includes('fb.')) return 'Facebook';
+  if (ref.includes('google')) return 'Google';
+  return '';
+}
+let origen = '';
+try { origen = localStorage.getItem(CLAVE_ORIGEN) || ''; } catch (e) {}
+if (!origen) {
+  origen = detectarOrigen();
+  if (origen) { try { localStorage.setItem(CLAVE_ORIGEN, origen); } catch (e) {} }
+}
+const lineaOrigen = () => (origen ? `\n📍 Vengo de: ${origen}` : '');
+const textoConsulta = () => `¡Hola, Elemental! 👋 Tengo una consulta sobre las Vacaciones Digitales STEAM.${lineaOrigen()}`;
+
 const lineas = () => Object.keys(estado.items)
   .filter((k) => estado.items[k] > 0 && CURSOS[k.split(':')[1]] && MODALIDADES[k.split(':')[0]])
   .map((k) => { const [mod, id] = k.split(':'); return { k, mod, id, curso: CURSOS[id], cant: estado.items[k] }; });
@@ -251,7 +278,7 @@ function panelModalidad(mod) {
         </div>
       </div>
       <ul class="perks">
-        <li><i aria-hidden="true">${ICONOS.video}</i><b>Clases grabadas</b><span>Cada clase se sube a una lista de YouTube para los inscritos. Si falta un día, la ve cuando pueda.</span></li>
+        <li><i aria-hidden="true">${ICONOS.video}</i><b>${mod === 'online' ? 'En vivo y grabadas' : 'Clases grabadas'}</b><span>${mod === 'online' ? 'Las clases son en vivo por Zoom, con el profesor. Además, cada una queda en una lista de YouTube para los inscritos: si falta un día, la ve cuando pueda.' : 'Cada clase se sube a una lista de YouTube para los inscritos. Si falta un día, la ve cuando pueda.'}</span></li>
         <li><i aria-hidden="true">${ICONOS.diploma}</i><b>Certificado</b><span>Al terminar recibe su certificado por las 9 horas de formación del curso.</span></li>
         <li><i aria-hidden="true">${ICONOS.chat}</i><b>Seguimiento</b><span>Tomamos asistencia, te avisamos si no llegó y tienes un grupo de WhatsApp con el equipo.</span></li>
         <li><i aria-hidden="true">${ICONOS.trofeo}</i><b>Proyecto propio</b><span>Aprenden haciendo: cada curso termina con un proyecto creado por tu hijo.</span></li>
@@ -334,7 +361,7 @@ function mensaje() {
     ...(ahorro > 0 ? [`🎉 Ahorro con la promo: ${bs(ahorro)}`] : []),
     '',
     `🙋 Tutor: ${estado.tutor.trim()}`,
-    `📱 WhatsApp: ${(estado.telefono || '').trim()}`,
+    ...(origen ? [`📍 Vengo de: ${origen}`] : []),
     '',
     '¡Gracias! 😊',
   ].join('\n');
@@ -390,10 +417,6 @@ function cuerpoReserva() {
       <span>Tu nombre (papá, mamá o tutor)</span>
       <input type="text" data-tutor value="${esc(estado.tutor)}" placeholder="Nombre y apellido" autocomplete="name" maxlength="60" required>
     </label>
-    <label class="field">
-      <span>Tu número de WhatsApp</span>
-      <input type="tel" inputmode="tel" data-telefono value="${esc(estado.telefono)}" placeholder="Ej.: 71234567" autocomplete="tel" maxlength="20" required>
-    </label>
     <p class="field-error" data-error hidden></p>
   </div>
 
@@ -427,7 +450,7 @@ function pintar() {
   });
 
   $$('[data-closing-cta]').forEach((el) => {
-    const consulta = `<a class="btn btn-ghost" href="${waLink('¡Hola, Elemental! 👋 Tengo una consulta sobre las Vacaciones Digitales STEAM.')}" target="_blank" rel="noopener">💬 Tengo una consulta</a>`;
+    const consulta = `<a class="btn btn-ghost" href="${waLink(textoConsulta())}" target="_blank" rel="noopener">💬 Tengo una consulta</a>`;
     el.innerHTML = n
       ? `<button class="btn btn-wa" type="button" data-open-cart>Revisar y enviar mi reserva</button>${consulta}`
       : `<a class="btn btn-yellow" href="#${el.closest('[data-panel]').dataset.panel}" data-to-courses>↑ Elegir cursos</a>${consulta}`;
@@ -505,7 +528,7 @@ function errorReserva(texto, campo) {
 document.addEventListener('click', (e) => {
   const el = e.target.closest('button, a');
   if (!el) return;
-  if (el.matches('a[href*="api.whatsapp.com"]')) contarEvento('clic-consulta-whatsapp', 'Clic: consulta por WhatsApp');
+  if (el.matches('a[href*="api.whatsapp.com"]')) contarEvento(el.hasAttribute('data-wa-flotante') ? 'clic-wa-flotante' : 'clic-consulta-whatsapp', el.hasAttribute('data-wa-flotante') ? 'Clic: botón flotante de WhatsApp' : 'Clic: consulta por WhatsApp');
 
   if (el.dataset.video) {
     contarEvento(`video-${el.dataset.video}`, 'Vio video de curso');
@@ -545,7 +568,6 @@ document.addEventListener('click', (e) => {
   if (el.hasAttribute('data-send')) {
     $$('.is-bad', dialogo).forEach((x) => x.classList.remove('is-bad'));
     if (!estado.tutor.trim()) return errorReserva('Escribe tu nombre para que sepamos a quién responder.', $('[data-tutor]'));
-    if ((estado.telefono || '').replace(/\D/g, '').length < 7) return errorReserva('Escribe tu número de WhatsApp para contactarte.', $('[data-telefono]'));
     contarEvento('reserva-enviada', 'Envió reserva por WhatsApp');
     window.open(waLink(mensaje()), '_blank', 'noopener');
   }
@@ -555,8 +577,6 @@ document.addEventListener('input', (e) => {
   const el = e.target;
   if (el.matches('[data-tutor]')) {
     estado.tutor = el.value;
-  } else if (el.matches('[data-telefono]')) {
-    estado.telefono = el.value;
   } else return;
   el.classList.remove('is-bad');
   const err = $('[data-error]'); if (err) err.hidden = true;
@@ -570,7 +590,11 @@ window.addEventListener('hashchange', () => { if (dialogo.open) dialogo.close();
 $('[data-panel="online"]').innerHTML = panelModalidad('online');
 $('[data-panel="presencial"]').innerHTML = panelModalidad('presencial');
 $$('[data-prices]').forEach((el) => { el.innerHTML = preciosHTML(); });
-$$('[data-wa-consulta]').forEach((el) => { el.href = waLink('¡Hola, Elemental! 👋 Quiero información sobre las Vacaciones Digitales STEAM.'); });
+$$('[data-wa-consulta]').forEach((el) => { el.href = waLink(textoConsulta()); });
+if (origen && !sessionStorage.getItem('origen-contado')) {
+  contarEvento(`origen-${origen.toLowerCase()}`, `Origen: ${origen}`);
+  try { sessionStorage.setItem('origen-contado', '1'); } catch (e) {}
+}
 pintar();
 mostrar(pestanaActual(), false);
 
