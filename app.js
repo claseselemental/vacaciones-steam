@@ -2,7 +2,7 @@
    Para cambiar precios, fechas, horarios o el número de WhatsApp, edita solo este bloque. */
 const CONFIG = {
   whatsapp: '59171537266',            // 591 + número, sin espacios
-  inicio: 'lunes 7 de diciembre de 2026',
+  inicio: 'lunes 4 o lunes 11 de enero de 2027',
   duracion: '2 semanas · 6 clases de 1 h 30 min',
   precios: [259, 239, 219],           // precio por curso con 1, 2 y 3 o más cursos
   mapa: 'https://www.google.com/maps/search/?api=1&query=Elemental+Bolivia+Av.+6+de+Agosto+2570+La+Paz',
@@ -74,12 +74,12 @@ const CURSOS = {
 const MODALIDADES = {
   online: {
     titulo: 'Online', emoji: '💻', etiqueta: 'Modalidad online',
-    h1: 'Cursos vacacionales online',
+    h1: 'Cursos vacacionales de enero online',
     lead: 'Clases en vivo por Zoom con profesor, desde casa. Para estudiantes de toda Bolivia.',
-    mascota: 'assets/pj/p2.webp',
+    mascota: 'assets/pj/e-tati.webp',
     cursos: ['minecraft', 'mcreator', 'roblox', 'python', 'unity'],
     datos: [
-      ['Inicio', 'Lunes 7 de diciembre'],
+      ['Inicios', 'Lunes 4 y lunes 11 de enero'],
       ['Duración', '2 semanas · 3 clases por semana'],
       ['Edades', '8 a 17 años, según el curso'],
       ['Modalidad', 'En vivo por Zoom'],
@@ -88,12 +88,12 @@ const MODALIDADES = {
   },
   presencial: {
     titulo: 'Presencial', emoji: '🏫', etiqueta: 'Modalidad presencial',
-    h1: 'Cursos vacacionales presenciales en La Paz',
+    h1: 'Cursos vacacionales de enero presenciales en La Paz',
     lead: 'Clases en nuestras aulas de la Av. 6 de Agosto, con el profesor al lado. Solo en la ciudad de La Paz.',
     mascota: 'assets/pj/p10.webp',
     cursos: ['minecraft', 'mcreator', 'roblox', 'lego', 'mbot', 'python'],
     datos: [
-      ['Inicio', 'Lunes 7 de diciembre'],
+      ['Inicios', 'Lunes 4 y lunes 11 de enero'],
       ['Duración', '2 semanas · 3 clases por semana'],
       ['Edades', '8 a 17 años, según el curso'],
       ['Dónde', 'Av. 6 de Agosto #2570, piso 2'],
@@ -116,7 +116,7 @@ const waLink = (texto) => `https://api.whatsapp.com/send?phone=${CONFIG.whatsapp
 const edadTexto = (c) => `${c.edadMin} a 17 años`;
 
 /* ---------- estado de la reserva ---------- */
-const CLAVE = 'elemental-vacacional-reserva-v2';
+const CLAVE = 'elemental-vacacional-reserva-enero';
 let estado = { items: {}, alumnos: {}, tutor: '', telefono: '' };
 try {
   const g = JSON.parse(localStorage.getItem(CLAVE));
@@ -149,7 +149,7 @@ if (!origen) {
   if (origen) { try { localStorage.setItem(CLAVE_ORIGEN, origen); } catch (e) {} }
 }
 const lineaOrigen = () => (origen ? `\n📍 Vengo de: ${origen}` : '');
-const textoConsulta = () => `¡Hola, Elemental! 👋 Tengo una consulta sobre las Vacaciones Digitales STEAM.${lineaOrigen()}`;
+const textoConsulta = () => `¡Hola, Elemental! 👋 Tengo una consulta sobre los cursos vacacionales de enero.${lineaOrigen()}`;
 
 const lineas = () => Object.keys(estado.items)
   .filter((k) => estado.items[k] > 0 && CURSOS[k.split(':')[1]] && MODALIDADES[k.split(':')[0]])
@@ -227,6 +227,19 @@ function tarjeta(mod, id) {
   </article>`;
 }
 
+// Aviso de los cursos nuevos: se muestra en el inicio y en las dos modalidades.
+function nuevosHTML() {
+  return `
+  <section class="nuevos" aria-label="Cursos nuevos en construcción">
+    <div class="nuevos-img"><img src="assets/construccion.webp" alt="Los personajes de Elemental con cascos, construyendo los cursos nuevos" width="1280" height="712" loading="lazy"></div>
+    <div class="nuevos-txt">
+      <span class="obra">🚧 En construcción</span>
+      <h2>3 cursos nuevos para enero</h2>
+      <p>Los estamos preparando. Muy pronto te contamos cuáles son.</p>
+    </div>
+  </section>`;
+}
+
 function panelModalidad(mod) {
   const m = MODALIDADES[mod];
   const otra = mod === 'online' ? 'presencial' : 'online';
@@ -248,7 +261,7 @@ function panelModalidad(mod) {
   </div>
 
   <div class="wrap price-strip">
-    <p class="kicker">Promo vacaciones</p>
+    <p class="kicker">Promo vacaciones de enero</p>
     <h2>Mientras más cursos, pagas menos por cada uno</h2>
     <ul class="prices prices-compact">${preciosHTML()}</ul>
     <p class="fine-left">Vale para un mismo niño o para hermanos y primos que se inscriban en la misma reserva. Puedes mezclar online y presencial.</p>
@@ -257,10 +270,11 @@ function panelModalidad(mod) {
   <div class="wrap block block-tight">
     <div class="section-head">
       <p class="kicker">Paso 1 · Elige los cursos</p>
-      <h2>${m.cursos.length} cursos ${mod === 'online' ? 'online' : 'presenciales'}</h2>
+      <h2>${m.cursos.length} cursos ${mod === 'online' ? 'online' : 'presenciales'} para enero</h2>
       <p class="section-lead">Mira el video, revisa el horario y agrégalo a tu reserva. ${esc(m.necesita)}</p>
     </div>
     <div class="courses">${m.cursos.map((id) => tarjeta(mod, id)).join('')}</div>
+    ${nuevosHTML()}
     <a class="switch-card" href="#${otra}">
       <span aria-hidden="true">${MODALIDADES[otra].emoji}</span>
       <span><small>¿Prefieres otra modalidad?</small><b>Ver cursos ${otra === 'online' ? 'online por Zoom' : 'presenciales en La Paz'}</b></span>
@@ -271,7 +285,7 @@ function panelModalidad(mod) {
   <div class="band">
     <div class="wrap block">
       <div class="perks-head">
-        <img src="assets/pj/p12.webp" alt="" width="640" height="640" loading="lazy">
+        <img src="assets/pj/e-abrazo.webp" alt="" width="900" height="832" loading="lazy">
         <div>
           <p class="kicker">Incluido en todos los cursos</p>
           <h2>Lo que recibe tu hijo con la inscripción</h2>
@@ -306,7 +320,7 @@ function panelModalidad(mod) {
 
   <div class="closing">
     <div class="wrap closing-grid">
-      <img src="assets/pj/p3.webp" alt="" width="640" height="640" loading="lazy">
+      <img src="assets/pj/e-celulares.webp" alt="" width="900" height="532" loading="lazy">
       <div>
         <p class="kicker kicker-light">Paso 2 · Reserva</p>
         <h2>Envía tu reserva por WhatsApp</h2>
@@ -351,7 +365,7 @@ function mensaje() {
   });
   return [
     '¡Hola, Elemental! 👋',
-    'Quiero reservar en *Vacaciones Digitales STEAM* 🚀',
+    'Quiero reservar en los *cursos vacacionales de enero* 🚀',
     `📅 Inicio: ${CONFIG.inicio}`,
     '',
     '📚 *Cursos:*',
@@ -373,7 +387,7 @@ function cuerpoReserva() {
   if (n === 0) {
     return `
     <div class="empty">
-      <img src="assets/pj/p6.webp" alt="" width="640" height="640">
+      <img src="assets/pj/e-tati-cartel.webp" alt="" width="443" height="800">
       <h3>Tu reserva está vacía</h3>
       <p>Agrega los cursos que te interesen y aquí verás el total con tu descuento.</p>
       <div class="btn-row">
@@ -589,6 +603,7 @@ window.addEventListener('hashchange', () => { if (dialogo.open) dialogo.close();
 /* ---------- inicio ---------- */
 $('[data-panel="online"]').innerHTML = panelModalidad('online');
 $('[data-panel="presencial"]').innerHTML = panelModalidad('presencial');
+$$('[data-nuevos]').forEach((el) => { el.innerHTML = nuevosHTML(); });
 $$('[data-prices]').forEach((el) => { el.innerHTML = preciosHTML(); });
 $$('[data-wa-consulta]').forEach((el) => { el.href = waLink(textoConsulta()); });
 if (origen && !sessionStorage.getItem('origen-contado')) {

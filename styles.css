@@ -109,7 +109,8 @@ p { margin: 0 0 .8em; }
 .hero h1 { font-size: clamp(1.55rem, 7vw, 3rem); font-weight: 800; }
 .hero h1 em { font-style: normal; color: var(--celeste-osc); }
 .lead { font-size: 1.02rem; color: var(--gris); margin: 12px 0 0; max-width: 56ch; }
-.hero-mascot { width: min(320px, 82%); margin: 4px auto -6px; }
+.hero-mascot { width: min(340px, 92%); margin: 14px auto 18px; }
+.temporada { margin: 12px 0 0; color: var(--navy); font-size: 1rem; line-height: 1.4; }
 .pick-title { font: 800 1.05rem var(--f-titulo); color: var(--navy); margin: 0 0 10px; }
 
 .mode-pick { display: grid; gap: 12px; }
@@ -130,12 +131,22 @@ p { margin: 0 0 .8em; }
 }
 .mode-go::after { content: ' →'; }
 
+/* cursos nuevos en construcción */
+.nuevos { margin: 22px 0 0; border: 3px solid var(--navy); border-radius: var(--radio); overflow: hidden; background: var(--amarillo); }
+.nuevos-inicio .nuevos { margin-top: 8px; }
+.nuevos-img img { width: 100%; height: 100%; object-fit: cover; }
+.nuevos-txt { position: relative; padding: 28px 16px 18px; }
+.nuevos-txt::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 14px; background: repeating-linear-gradient(-45deg, var(--navy) 0 14px, var(--amarillo) 14px 28px); }
+.nuevos h2 { margin: 10px 0 4px; }
+.nuevos p { margin: 0; color: var(--navy); font-weight: 600; }
+.obra { display: inline-block; padding: 8px 14px; border-radius: 999px; background: var(--navy); color: #fff; font: 800 .92rem/1 var(--f-titulo); }
+
 .promo { display: grid; gap: 4px; }
 .sign { position: relative; container-type: inline-size; width: min(340px, 90%); margin-inline: auto; }
 .sign-text {
-  position: absolute; left: 21%; top: 53%; width: 57%; height: 15.5%; margin: 0;
+  position: absolute; left: 25%; top: 36%; width: 49%; height: 36%; margin: 0;
   display: grid; place-items: center; text-align: center;
-  font: 800 7.4cqw/1 var(--f-titulo); color: var(--navy); white-space: nowrap;
+  font: 800 8cqw/1.1 var(--f-titulo); color: var(--navy); white-space: nowrap;
 }
 .sign-text b { color: var(--celeste-osc); }
 
@@ -434,6 +445,9 @@ body.has-bar .wa-float { bottom: calc(84px + env(safe-area-inset-bottom)); }
   .tabs { grid-template-columns: repeat(3, minmax(0, 210px)); justify-content: center; }
   .hero-grid { grid-template-columns: 1fr 300px; align-items: center; gap: 24px; padding-top: 36px; }
   .hero-mascot { width: 300px; margin: 0; }
+  .nuevos { display: grid; grid-template-columns: 1.15fr 1fr; align-items: stretch; }
+  .nuevos-txt { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 20px 28px 20px 44px; }
+  .nuevos-txt::before { inset: 0 auto 0 0; width: 16px; height: auto; }
   .mode-pick, .two { grid-template-columns: 1fr 1fr; }
   .promo { grid-template-columns: 300px 1fr; gap: 36px; align-items: center; }
   .gifts { grid-template-columns: 260px 1fr; gap: 36px; }
@@ -467,8 +481,8 @@ body.has-bar .wa-float { bottom: calc(84px + env(safe-area-inset-bottom)); }
   .top-row { position: absolute; inset: 0 0 auto 0; height: 100%; padding-block: 0; pointer-events: none; }
   .top-row > * { pointer-events: auto; }
   .tabs { padding-block: 10px; }
-  .hero-grid { grid-template-columns: 1fr 380px; }
-  .hero-mascot { width: 380px; }
+  .hero-grid { grid-template-columns: 1fr 460px; }
+  .hero-mascot { width: 460px; }
   .about { grid-template-columns: 1.2fr 1fr; align-items: center; gap: 48px; }
   .allies { grid-template-columns: 1fr 1.1fr; gap: 44px; }
   .courses { grid-template-columns: repeat(3, 1fr); }
