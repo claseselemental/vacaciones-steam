@@ -59,7 +59,7 @@ const CURSOS = {
   },
   lego: {
     nombre: 'Robótica con Lego', corto: 'Robótica con Lego',
-    nivel: 'Básico', edadMin: 8, dias: LMV, hora: '15:00 – 16:30',
+    nivel: 'Básico', edadMin: 12, dias: LMV, hora: '15:00 – 16:30',
     color: '#1E88C7', video: 'vRQ1OgIdfGM', img: 'assets/cursos/lego.webp',
     desc: 'Arman y programan un robot LEGO Mindstorms EV3 con sus propias manos: motores, engranajes y sensores que le permiten moverse y reaccionar solo.',
     logro: 'Su robot esquiva obstáculos, sigue una línea y reconoce colores.',
@@ -67,7 +67,7 @@ const CURSOS = {
   },
   mbot: {
     nombre: 'Robótica con mBot', corto: 'Robótica con mBot',
-    nivel: 'Básico', edadMin: 10, dias: LMV, hora: '11:00 – 12:30',
+    nivel: 'Básico', edadMin: 8, edadMax: 14, dias: LMV, hora: '11:00 – 12:30',
     color: '#2447A8', video: '5QEtL1sIUH4', img: 'assets/cursos/mbot.webp',
     desc: 'Conocen por dentro un robot educativo y lo programan por bloques: controlan sus ruedas, luces y sonidos, y le enseñan a «sentir» lo que tiene alrededor.',
     logro: 'Su robot esquiva obstáculos, sigue una línea y compite en mini sumo.',
@@ -117,7 +117,7 @@ const MAX_TRAMO = CONFIG.precios.length;
 const PRECIO_MIN = CONFIG.precios[MAX_TRAMO - 1];
 // api.whatsapp.com conserva los emojis; wa.me a veces los cambia por «?»
 const waLink = (texto) => `https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(texto)}`;
-const edadTexto = (c) => `${c.edadMin} a 17 años`;
+const edadTexto = (c) => `${c.edadMin} a ${c.edadMax || 17} años`;
 
 /* ---------- estado de la reserva ---------- */
 const CLAVE = 'elemental-vacacional-reserva-enero';
