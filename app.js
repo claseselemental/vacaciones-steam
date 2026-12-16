@@ -2,7 +2,11 @@
    Para cambiar precios, fechas, horarios o el número de WhatsApp, edita solo este bloque. */
 const CONFIG = {
   whatsapp: '59171537266',            // 591 + número, sin espacios
-  inicio: 'lunes 4 o lunes 11 de enero de 2027',
+  // Fechas de inicio que el papá elige en la reserva. «martes» es la primera clase de los cursos de martes, jueves y sábado.
+  inicios: [
+    { id: '2027-01-04', texto: 'Lunes 4 de enero', martes: 'martes 5 de enero' },
+    { id: '2027-01-11', texto: 'Lunes 11 de enero', martes: 'martes 12 de enero' },
+  ],
   duracion: '2 semanas · 6 clases de 1 h 30 min',
   precios: [259, 239, 219],           // precio por curso con 1, 2 y 3 o más cursos
   mapa: 'https://www.google.com/maps/search/?api=1&query=Elemental+Bolivia+Av.+6+de+Agosto+2570+La+Paz',
@@ -117,7 +121,7 @@ const edadTexto = (c) => `${c.edadMin} a 17 años`;
 
 /* ---------- estado de la reserva ---------- */
 const CLAVE = 'elemental-vacacional-reserva-enero';
-let estado = { items: {}, alumnos: {}, tutor: '', telefono: '' };
+let estado = { items: {}, alumnos: {}, tutor: '', telefono: '', inicio: '' };
 try {
   const g = JSON.parse(localStorage.getItem(CLAVE));
   if (g && typeof g.items === 'object') estado = { ...estado, ...g };
@@ -346,6 +350,16 @@ function sugerencia(n) {
   return `Agrega 1 curso más y cada uno baja a ${bs(precioPor(n + 1))}.`;
 }
 
+const inicioElegido = () => CONFIG.inicios.find((f) => f.id === estado.inicio);
+// Los cursos de martes, jueves y sábado no tienen clase el lunes: se avisa su primer día.
+function notaMartes() {
+  const f = inicioElegido();
+  const ls = lineas().filter((l) => l.curso.dias === MJS);
+  if (!f || !ls.length) return '';
+  const nombres = [...new Set(ls.map((l) => l.curso.corto))].join(' y ');
+  return `${nombres}: primera clase el ${f.martes}`;
+}
+
 const NUM = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
 
 function mensaje() {
@@ -366,7 +380,8 @@ function mensaje() {
   return [
     '¡Hola, Elemental! 👋',
     'Quiero reservar en los *cursos vacacionales de enero* 🚀',
-    `📅 Inicio: ${CONFIG.inicio}`,
+    `📅 *Inicio:* ${inicioElegido() ? inicioElegido().texto : '(elige la fecha)'}`,
+    ...(notaMartes() ? [`     ${notaMartes()}`] : []),
     '',
     '📚 *Cursos:*',
     ...filas,
@@ -427,6 +442,13 @@ function cuerpoReserva() {
   </div>
 
   <div class="who">
+    <fieldset class="fechas" data-fechas>
+      <legend>¿Cuándo quieres empezar?</legend>
+      <div>
+        ${CONFIG.inicios.map((f) => `<label><input type="radio" name="inicio" value="${f.id}" data-inicio ${estado.inicio === f.id ? 'checked' : ''}><span>${f.texto}</span></label>`).join('')}
+      </div>
+      <p data-nota-martes ${notaMartes() ? '' : 'hidden'}>${esc(notaMartes())}</p>
+    </fieldset>
     <label class="field">
       <span>Tu nombre (papá, mamá o tutor)</span>
       <input type="text" data-tutor value="${esc(estado.tutor)}" placeholder="Nombre y apellido" autocomplete="name" maxlength="60" required>
@@ -581,6 +603,10 @@ document.addEventListener('click', (e) => {
   }
   if (el.hasAttribute('data-send')) {
     $$('.is-bad', dialogo).forEach((x) => x.classList.remove('is-bad'));
+    if (!inicioElegido()) {
+      $('[data-fechas]').classList.add('is-bad');
+      return errorReserva('Elige la fecha de inicio: 4 u 11 de enero.', $('[data-inicio]'));
+    }
     if (!estado.tutor.trim()) return errorReserva('Escribe tu nombre para que sepamos a quién responder.', $('[data-tutor]'));
     contarEvento('reserva-enviada', 'Envió reserva por WhatsApp');
     window.open(waLink(mensaje()), '_blank', 'noopener');
@@ -591,6 +617,11 @@ document.addEventListener('input', (e) => {
   const el = e.target;
   if (el.matches('[data-tutor]')) {
     estado.tutor = el.value;
+  } else if (el.matches('[data-inicio]')) {
+    estado.inicio = el.value;
+    $('[data-fechas]').classList.remove('is-bad');
+    const nota = $('[data-nota-martes]');
+    nota.textContent = notaMartes(); nota.hidden = !nota.textContent;
   } else return;
   el.classList.remove('is-bad');
   const err = $('[data-error]'); if (err) err.hidden = true;
