@@ -232,13 +232,13 @@ function tarjeta(mod, id) {
 }
 
 // Aviso de los cursos nuevos: se muestra en el inicio y en las dos modalidades.
-function nuevosHTML() {
+function nuevosHTML(titulo = '3 cursos nuevos para enero') {
   return `
   <section class="nuevos" aria-label="Cursos nuevos en construcción">
     <div class="nuevos-img"><img src="assets/construccion.webp" alt="Los personajes de Elemental con cascos, construyendo los cursos nuevos" width="1280" height="712" loading="lazy"></div>
     <div class="nuevos-txt">
       <span class="obra">🚧 En construcción</span>
-      <h2>3 cursos nuevos para enero</h2>
+      <h2>${titulo}</h2>
       <p>Los estamos preparando. Muy pronto te contamos cuáles son.</p>
     </div>
   </section>`;
@@ -278,7 +278,7 @@ function panelModalidad(mod) {
       <p class="section-lead">Mira el video, revisa el horario y agrégalo a tu reserva. ${esc(m.necesita)}</p>
     </div>
     <div class="courses">${m.cursos.map((id) => tarjeta(mod, id)).join('')}</div>
-    ${nuevosHTML()}
+    ${nuevosHTML(mod === 'online' ? '2 cursos online nuevos para enero' : '3 cursos presenciales nuevos para enero')}
     <a class="switch-card" href="#${otra}">
       <span aria-hidden="true">${MODALIDADES[otra].emoji}</span>
       <span><small>¿Prefieres otra modalidad?</small><b>Ver cursos ${otra === 'online' ? 'online por Zoom' : 'presenciales en La Paz'}</b></span>
