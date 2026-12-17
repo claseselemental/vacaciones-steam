@@ -131,6 +131,22 @@ p { margin: 0 0 .8em; }
 }
 .mode-go::after { content: ' →'; }
 
+/* clase y charla informativa */
+.clase { margin: 22px 0 0; padding: 18px 16px 20px; border-radius: var(--radio); background: var(--navy); color: #fff; scroll-margin-top: 120px; }
+.clase-img { width: min(300px, 86%); margin: 0 auto 12px; }
+.clase h2 { color: #fff; margin: 4px 0 8px; }
+.clase p { margin: 0; }
+.clase ul { list-style: none; margin: 12px 0 16px; padding: 0; display: grid; gap: 8px; }
+.clase li { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .12); line-height: 1.4; }
+.clase li b { color: var(--amarillo); }
+.clase .clase-elige { font: 700 1rem/1.35 var(--f-titulo); }
+.clase .btn-row { margin-top: 10px; }
+.clase .clase-nota { margin-top: 14px; font-size: .92rem; }
+.clase-aviso { display: inline-flex; gap: 8px; align-items: center; margin: 14px 0; padding: 10px 14px; border: 2px solid var(--celeste-osc); border-radius: 14px; background: #fff; color: var(--navy); font: 600 .9rem/1.3 var(--f-titulo); text-align: left; cursor: pointer; }
+.clase-nota b { color: var(--amarillo); }
+.clase-aviso[hidden] { display: none; }
+button.chip-btn { border: 0; cursor: pointer; text-align: left; }
+
 /* cursos nuevos en construcción */
 .nuevos { margin: 22px 0 0; border: 3px solid var(--navy); border-radius: var(--radio); overflow: hidden; background: var(--amarillo); }
 .nuevos-inicio .nuevos { margin-top: 8px; }
@@ -454,6 +470,8 @@ body.has-bar .wa-float { bottom: calc(84px + env(safe-area-inset-bottom)); }
   .tabs { grid-template-columns: repeat(3, minmax(0, 210px)); justify-content: center; }
   .hero-grid { grid-template-columns: 1fr 300px; align-items: center; gap: 24px; padding-top: 36px; }
   .hero-mascot { width: 300px; margin: 0; }
+  .clase { display: grid; grid-template-columns: 1fr 1.35fr; gap: 32px; align-items: center; padding: 32px; }
+  .clase-img { width: 100%; margin: 0; }
   .nuevos { display: grid; grid-template-columns: 1.15fr 1fr; align-items: stretch; }
   .nuevos-txt { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 20px 28px 20px 44px; }
   .nuevos-txt::before { inset: 0 auto 0 0; width: 16px; height: auto; }

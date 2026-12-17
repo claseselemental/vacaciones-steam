@@ -8,6 +8,14 @@ const CONFIG = {
   precios: [259, 239, 219],           // precio por curso con 1, 2 y 3 o más cursos
   mapa: 'https://www.google.com/maps/search/?api=1&query=Elemental+Bolivia+Av.+6+de+Agosto+2570+La+Paz',
   videoRegalo: 'QEk_d3gRSiI',
+  // Clase y charla informativa por Zoom. Entre «abre» y «fin» sale el botón para entrar;
+  // después de «fin» esa fecha desaparece sola de la página.
+  clases: [
+    { dia: 'Martes 5 de enero', abre: '2027-01-05T19:00:00-04:00', fin: '2027-01-05T21:00:00-04:00' },
+    { dia: 'Jueves 7 de enero', abre: '2027-01-07T19:00:00-04:00', fin: '2027-01-07T21:00:00-04:00' },
+  ],
+  claseHora: '7:30 de la noche',
+  claseZoom: { url: 'https://us06web.zoom.us/j/81804380792?pwd=Ge9jLq3zEYX6kXM8OCgo1nIDarfPvc.1', id: '818 0438 0792', codigo: '199336' },
 };
 
 const LMV = 'Lunes, miércoles y viernes';
@@ -224,6 +232,40 @@ function tarjeta(mod, id) {
   </article>`;
 }
 
+const clasesVigentes = () => CONFIG.clases.filter((c) => new Date(c.fin) > new Date());
+const claseAbierta = () => clasesVigentes().find((c) => new Date(c.abre) <= new Date());
+const textoClase = (c) => `¡Hola, Elemental! 👋 Quiero participar con mi hijo en la *clase y charla informativa* por Zoom del *${c.dia.toLowerCase()}* a las ${CONFIG.claseHora}. ¿Me envían el enlace? 😊${lineaOrigen()}`;
+const fechasClase = () => clasesVigentes().map((c) => c.dia.toLowerCase().replace(' de enero', '')).join(' y ') + ' de enero';
+
+// Invitación a la clase informativa: se muestra en el inicio y en las dos modalidades.
+function claseHTML() {
+  const cs = clasesVigentes();
+  if (!cs.length) return '';
+  const hoy = claseAbierta();
+  return `
+  <section class="clase" aria-label="Clase y charla informativa">
+    <img class="clase-img" src="assets/pj/e-laptops.webp" alt="Los personajes de Elemental con sus laptops" width="900" height="520" loading="lazy">
+    <div>
+      <p class="kicker kicker-light">Para papás e hijos · En vivo por Zoom</p>
+      <h2>¿No sabes qué curso elegir? Pruébenlos juntos</h2>
+      <p>Ven con tu hijo a nuestra clase y charla informativa.</p>
+      <ul>
+        <li><b>Para ti:</b> te explicamos de qué se trata cada curso, sus horarios y precios.</li>
+        <li><b>Para tu hijo:</b> hace un primer ejercicio de cada curso y descubre cuál le gusta más.</li>
+      </ul>
+      ${hoy ? `
+      <p class="clase-elige">La clase es hoy a las ${CONFIG.claseHora}. Entra aquí:</p>
+      <div class="btn-row"><a class="btn btn-yellow btn-big" data-zoom="${hoy.fin.slice(0, 10)}" href="${CONFIG.claseZoom.url}" target="_blank" rel="noopener">🎥 Entrar a la clase por Zoom</a></div>
+      <p class="clase-nota">Si Zoom te pide datos: ID <b>${CONFIG.claseZoom.id}</b> · Código <b>${CONFIG.claseZoom.codigo}</b></p>` : `
+      <p class="clase-elige">${cs.length > 1 ? `Elige el día que más te convenga, a las ${CONFIG.claseHora}:` : `A las ${CONFIG.claseHora}:`}</p>
+      <div class="btn-row">
+        ${cs.map((c) => `<a class="btn btn-yellow" data-clase="${c.fin.slice(0, 10)}" href="${waLink(textoClase(c))}" target="_blank" rel="noopener">${c.dia}</a>`).join('')}
+      </div>
+      <p class="clase-nota">${cs.length > 1 ? 'Las dos fechas tienen el mismo contenido. ' : ''}Toca el día y te enviamos el enlace de Zoom por WhatsApp. Ese día, desde las 7:00 de la noche, también podrás entrar con un botón en esta misma página.</p>`}
+    </div>
+  </section>`;
+}
+
 // Aviso de los cursos nuevos: se muestra en el inicio y en las dos modalidades.
 function nuevosHTML(titulo = '3 cursos nuevos para enero') {
   return `
@@ -251,6 +293,7 @@ function panelModalidad(mod) {
         <div class="mhero-actions">
           ${mod === 'presencial' ? `<a class="chip-btn" href="${CONFIG.mapa}" target="_blank" rel="noopener">📍 Ver ubicación en Google Maps</a>` : ''}
           <a class="chip-btn chip-switch" href="#${otra}">⇄ Cambiar a ${otra}</a>
+          ${clasesVigentes().length ? `<button class="chip-btn" type="button" data-ir-clase>🎥 Clase informativa: ${fechasClase()}</button>` : ''}
         </div>
       </div>
       <img class="mhero-mascot" src="${m.mascota}" alt="" width="640" height="640">
@@ -271,6 +314,7 @@ function panelModalidad(mod) {
       <p class="section-lead">Mira el video, revisa el horario y agrégalo a tu pre-reserva. No te compromete a nada. ${esc(m.necesita)}</p>
     </div>
     <div class="courses">${m.cursos.map((id) => tarjeta(mod, id)).join('')}</div>
+    ${claseHTML()}
     ${nuevosHTML(mod === 'online' ? '2 cursos online nuevos para enero' : '3 cursos presenciales nuevos para enero')}
     <a class="switch-card" href="#${otra}">
       <span aria-hidden="true">${MODALIDADES[otra].emoji}</span>
@@ -571,6 +615,9 @@ function errorReserva(texto, campo) {
 document.addEventListener('click', (e) => {
   const el = e.target.closest('button, a');
   if (!el) return;
+  if (el.dataset.clase) { contarEvento(`clase-informativa-${el.dataset.clase}`, 'Pidió enlace de la clase informativa'); return; }
+  if (el.dataset.zoom) { contarEvento(`entro-zoom-${el.dataset.zoom}`, 'Entró al Zoom de la clase informativa'); return; }
+  if (el.hasAttribute('data-ir-clase')) { $('.clase', el.closest('[data-panel]')).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (el.matches('a[href*="api.whatsapp.com"]')) contarEvento(el.hasAttribute('data-wa-flotante') ? 'clic-wa-flotante' : 'clic-consulta-whatsapp', el.hasAttribute('data-wa-flotante') ? 'Clic: botón flotante de WhatsApp' : 'Clic: consulta por WhatsApp');
 
   if (el.dataset.video) {
@@ -646,6 +693,23 @@ window.addEventListener('hashchange', () => { if (dialogo.open) dialogo.close();
 /* ---------- inicio ---------- */
 $('[data-panel="online"]').innerHTML = panelModalidad('online');
 $('[data-panel="presencial"]').innerHTML = panelModalidad('presencial');
+$$('[data-clase-info]').forEach((el) => { el.innerHTML = claseHTML(); });
+function avisoClase() {
+  const el = $('[data-clase-aviso]');
+  el.hidden = !clasesVigentes().length;
+  if (!el.hidden) $('span', el).innerHTML = claseAbierta() ? '<b>La clase informativa es hoy.</b> Entra aquí' : `Clase informativa por Zoom: <b>${fechasClase()}</b>`;
+}
+avisoClase();
+// Si alguien deja la página abierta, el botón de Zoom aparece (y se va) sin recargar.
+const momentoClase = () => `${clasesVigentes().length}${claseAbierta() ? 'abierta' : ''}`;
+let momento = momentoClase();
+setInterval(() => {
+  if (momentoClase() === momento) return;
+  momento = momentoClase();
+  $$('.clase').forEach((el) => { el.outerHTML = claseHTML(); });
+  if (!clasesVigentes().length) $$('.chip-btn[data-ir-clase]').forEach((el) => el.remove());
+  avisoClase();
+}, 20000);
 $$('[data-nuevos]').forEach((el) => { el.innerHTML = nuevosHTML(); });
 $$('[data-prices]').forEach((el) => { el.innerHTML = preciosHTML(); });
 $$('[data-wa-consulta]').forEach((el) => { el.href = waLink(textoConsulta()); });
