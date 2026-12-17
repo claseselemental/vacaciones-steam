@@ -127,10 +127,10 @@ const edadTexto = (c) => `${c.edadMin} a ${c.edadMax || 17} años`;
 
 /* ---------- estado de la pre-reserva ---------- */
 const CLAVE = 'elemental-vacacional-reserva-enero';
-let estado = { items: {}, tutor: '', hijos: [{ n: '', e: '' }] };
+let estado = { items: {}, tutor: '', hijos: [{ n: '', e: '' }], amigos: '' };
 try {
   const g = JSON.parse(localStorage.getItem(CLAVE));
-  if (g && typeof g.items === 'object') estado = { items: g.items, tutor: g.tutor || '', hijos: Array.isArray(g.hijos) && g.hijos.length ? g.hijos : estado.hijos };
+  if (g && typeof g.items === 'object') estado = { items: g.items, tutor: g.tutor || '', hijos: Array.isArray(g.hijos) && g.hijos.length ? g.hijos : estado.hijos, amigos: g.amigos || '' };
 } catch (e) { /* sin almacenamiento: la página funciona igual */ }
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {} };
 
@@ -172,6 +172,16 @@ function cambiar(k, delta) {
   else estado.items[k] = n;
   guardar(); pintar();
 }
+
+/* ---------- promo con amigos ---------- */
+const textoInvitar = () => `¡Hola! 👋 Estoy viendo los cursos vacacionales de enero de Elemental: programación, videojuegos y robótica para chicos de 8 a 17 años. Si inscribimos juntos a nuestros hijos, nos sale más barato a todos: desde ${bs(PRECIO_MIN)} por curso. ¿Te animas? 👉 https://vacaciones.elementalschool.com/`;
+// Sin número de teléfono, WhatsApp deja elegir a quién enviar el mensaje.
+const botonInvitar = (lugar) => `<a class="btn btn-invitar" data-invitar="${lugar}" href="https://api.whatsapp.com/send?text=${encodeURIComponent(textoInvitar())}" target="_blank" rel="noopener">Invitar a otra mamá por WhatsApp</a>`;
+const amigosHTML = () => `
+    <div class="amigos">
+      <p><b>¿Se animan ${MAX_TRAMO} amigos?</b> Con un curso cada uno, cada familia paga <b>${bs(PRECIO_MIN)}</b> en lugar de ${bs(CONFIG.precios[0])}.</p>
+      ${botonInvitar('promo')}
+    </div>`;
 
 /* ---------- precios ---------- */
 function preciosHTML() {
@@ -310,7 +320,8 @@ function panelModalidad(mod) {
     <p class="kicker">Promo vacaciones de enero</p>
     <h2>Mientras más cursos, pagas menos por cada uno</h2>
     <ul class="prices prices-compact">${preciosHTML()}</ul>
-    <p class="fine-left">Vale para un mismo niño o para hermanos y primos que se inscriban juntos. Puedes mezclar online y presencial.</p>
+    <p class="fine-left">Vale para un mismo niño o para hermanos, primos y amigos que se inscriban juntos. Pueden elegir cursos distintos y mezclar online y presencial.</p>
+    ${amigosHTML()}
   </div>
 
   <div class="wrap block block-tight">
@@ -431,6 +442,7 @@ function mensaje() {
     '',
     `🙋 Papá, mamá o tutor: ${estado.tutor.trim()}`,
     ...estado.hijos.map((h) => `🧒 Estudiante: ${h.n.trim()}${h.e ? ` · ${h.e} años` : ''}`),
+    ...(estado.amigos.trim() ? [`👭 Nos inscribimos junto con: ${estado.amigos.trim()}`] : []),
     ...(origen ? [`📍 Vengo de: ${origen}`] : []),
     '',
     'Quedo a la espera de su contacto. ¡Gracias! 😊',
@@ -485,7 +497,7 @@ function cuerpoReserva() {
   <div class="summary">
     <div class="sum-row"><span>${plural(n, 'curso', 'cursos')} × ${bs(pu)}</span><b>${bs(n * pu)}</b></div>
     ${ahorro > 0 ? `<div class="sum-row sum-save"><span>Ahorras con la promo</span><b>${bs(ahorro)}</b></div>` : ''}
-    <p class="sum-hint">${sugerencia(n)}</p>
+    <p class="sum-hint">${sugerencia(n)}${n < MAX_TRAMO ? ' También cuentan los cursos de sus amigos.' : ''}</p>
   </div>
 
   <div class="who">
@@ -510,6 +522,14 @@ function cuerpoReserva() {
       ${i > 0 ? `<button class="link-btn" type="button" data-quitar-hijo="${i}">Quitar</button>` : ''}
     </div>`).join('')}
     ${estado.hijos.length < 5 ? '<button class="link-btn" type="button" data-otro-hijo>+ Agregar otro niño o niña</button>' : ''}
+    <div class="con-amigos">
+      <label class="field">
+        <span>¿Se inscribe con amigos? Escribe el nombre de la otra mamá o papá <i>(opcional)</i></span>
+        <input type="text" data-amigos value="${esc(estado.amigos)}" placeholder="Nombre y apellido" autocomplete="off" maxlength="100">
+      </label>
+      <p>Si cada familia hace su pre-reserva, el coordinador suma los cursos y les confirma el precio de grupo.</p>
+      ${botonInvitar('reserva')}
+    </div>
     <p class="field-error" data-error hidden></p>
   </div>
 
@@ -622,6 +642,7 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('button, a');
   if (!el) return;
   if (el.dataset.clase) { contarEvento(`clase-informativa-${el.dataset.clase}`, 'Pidió enlace de la clase informativa'); return; }
+  if (el.dataset.invitar) { contarEvento(`invitar-mama-${el.dataset.invitar}`, 'Invitó a otra mamá por WhatsApp'); return; }
   if (el.hasAttribute('data-grupo')) { contarEvento('grupo-clase-informativa', 'Abrió el grupo de WhatsApp de la clase informativa'); return; }
   if (el.dataset.zoom) { contarEvento(`entro-zoom-${el.dataset.zoom}`, 'Entró al Zoom de la clase informativa'); return; }
   if (el.hasAttribute('data-ir-clase')) { $('.clase', el.closest('[data-panel]')).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
@@ -684,6 +705,8 @@ document.addEventListener('input', (e) => {
   const el = e.target;
   if (el.matches('[data-tutor]')) {
     estado.tutor = el.value;
+  } else if (el.matches('[data-amigos]')) {
+    estado.amigos = el.value;
   } else if (el.matches('[data-hijo]')) {
     estado.hijos[el.dataset.hijo].n = el.value;
   } else if (el.matches('[data-edad]')) {
@@ -719,6 +742,7 @@ setInterval(() => {
 }, 20000);
 $$('[data-nuevos]').forEach((el) => { el.innerHTML = nuevosHTML(); });
 $$('[data-prices]').forEach((el) => { el.innerHTML = preciosHTML(); });
+$$('[data-amigos-promo]').forEach((el) => { el.innerHTML = amigosHTML(); });
 $$('[data-wa-consulta]').forEach((el) => { el.href = waLink(textoConsulta()); });
 if (origen && !sessionStorage.getItem('origen-contado')) {
   contarEvento(`origen-${origen.toLowerCase()}`, `Origen: ${origen}`);
