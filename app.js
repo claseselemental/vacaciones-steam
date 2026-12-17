@@ -2,11 +2,8 @@
    Para cambiar precios, fechas, horarios o el número de WhatsApp, edita solo este bloque. */
 const CONFIG = {
   whatsapp: '59171537266',            // 591 + número, sin espacios
-  // Fechas de inicio que el papá elige en la reserva. «martes» es la primera clase de los cursos de martes, jueves y sábado.
-  inicios: [
-    { id: '2027-01-04', texto: 'Lunes 4 de enero', martes: 'martes 5 de enero' },
-    { id: '2027-01-11', texto: 'Lunes 11 de enero', martes: 'martes 12 de enero' },
-  ],
+  inicio: 'Lunes 11 de enero',
+  inicioMartes: 'martes 12 de enero',  // primera clase de los cursos de martes, jueves y sábado
   duracion: '2 semanas · 6 clases de 1 h 30 min',
   precios: [259, 239, 219],           // precio por curso con 1, 2 y 3 o más cursos
   mapa: 'https://www.google.com/maps/search/?api=1&query=Elemental+Bolivia+Av.+6+de+Agosto+2570+La+Paz',
@@ -83,7 +80,7 @@ const MODALIDADES = {
     mascota: 'assets/pj/e-tati.webp',
     cursos: ['minecraft', 'mcreator', 'roblox', 'python', 'unity'],
     datos: [
-      ['Inicios', 'Lunes 4 y lunes 11 de enero'],
+      ['Inicio', 'Lunes 11 de enero'],
       ['Duración', '2 semanas · 3 clases por semana'],
       ['Edades', '8 a 17 años, según el curso'],
       ['Modalidad', 'En vivo por Zoom'],
@@ -97,7 +94,7 @@ const MODALIDADES = {
     mascota: 'assets/pj/p10.webp',
     cursos: ['minecraft', 'mcreator', 'roblox', 'lego', 'mbot', 'python'],
     datos: [
-      ['Inicios', 'Lunes 4 y lunes 11 de enero'],
+      ['Inicio', 'Lunes 11 de enero'],
       ['Duración', '2 semanas · 3 clases por semana'],
       ['Edades', '8 a 17 años, según el curso'],
       ['Dónde', 'Av. 6 de Agosto #2570, piso 2'],
@@ -119,12 +116,12 @@ const PRECIO_MIN = CONFIG.precios[MAX_TRAMO - 1];
 const waLink = (texto) => `https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(texto)}`;
 const edadTexto = (c) => `${c.edadMin} a ${c.edadMax || 17} años`;
 
-/* ---------- estado de la reserva ---------- */
+/* ---------- estado de la pre-reserva ---------- */
 const CLAVE = 'elemental-vacacional-reserva-enero';
-let estado = { items: {}, alumnos: {}, tutor: '', telefono: '', inicio: '' };
+let estado = { items: {}, tutor: '', hijos: [{ n: '', e: '' }] };
 try {
   const g = JSON.parse(localStorage.getItem(CLAVE));
-  if (g && typeof g.items === 'object') estado = { ...estado, ...g };
+  if (g && typeof g.items === 'object') estado = { items: g.items, tutor: g.tutor || '', hijos: Array.isArray(g.hijos) && g.hijos.length ? g.hijos : estado.hijos };
 } catch (e) { /* sin almacenamiento: la página funciona igual */ }
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {} };
 
@@ -159,15 +156,11 @@ const lineas = () => Object.keys(estado.items)
   .filter((k) => estado.items[k] > 0 && CURSOS[k.split(':')[1]] && MODALIDADES[k.split(':')[0]])
   .map((k) => { const [mod, id] = k.split(':'); return { k, mod, id, curso: CURSOS[id], cant: estado.items[k] }; });
 const totalCupos = () => lineas().reduce((s, l) => s + l.cant, 0);
-const alumno = (k, j) => {
-  const a = (estado.alumnos[k] || [])[j];
-  return a && typeof a === 'object' ? a : { n: typeof a === 'string' ? a : '', e: '' };
-};
 
 function cambiar(k, delta) {
   const n = Math.max(0, Math.min(9, (estado.items[k] || 0) + delta));
-  if (n === 0) { delete estado.items[k]; delete estado.alumnos[k]; }
-  else { estado.items[k] = n; estado.alumnos[k] = (estado.alumnos[k] || []).slice(0, n); }
+  if (n === 0) delete estado.items[k];
+  else estado.items[k] = n;
   guardar(); pintar();
 }
 
@@ -268,14 +261,14 @@ function panelModalidad(mod) {
     <p class="kicker">Promo vacaciones de enero</p>
     <h2>Mientras más cursos, pagas menos por cada uno</h2>
     <ul class="prices prices-compact">${preciosHTML()}</ul>
-    <p class="fine-left">Vale para un mismo niño o para hermanos y primos que se inscriban en la misma reserva. Puedes mezclar online y presencial.</p>
+    <p class="fine-left">Vale para un mismo niño o para hermanos y primos que se inscriban juntos. Puedes mezclar online y presencial.</p>
   </div>
 
   <div class="wrap block block-tight">
     <div class="section-head">
       <p class="kicker">Paso 1 · Elige los cursos</p>
       <h2>${m.cursos.length} cursos ${mod === 'online' ? 'online' : 'presenciales'} para enero</h2>
-      <p class="section-lead">Mira el video, revisa el horario y agrégalo a tu reserva. ${esc(m.necesita)}</p>
+      <p class="section-lead">Mira el video, revisa el horario y agrégalo a tu pre-reserva. No te compromete a nada. ${esc(m.necesita)}</p>
     </div>
     <div class="courses">${m.cursos.map((id) => tarjeta(mod, id)).join('')}</div>
     ${nuevosHTML(mod === 'online' ? '2 cursos online nuevos para enero' : '3 cursos presenciales nuevos para enero')}
@@ -326,16 +319,16 @@ function panelModalidad(mod) {
     <div class="wrap closing-grid">
       <img src="assets/pj/e-celulares.webp" alt="" width="900" height="532" loading="lazy">
       <div>
-        <p class="kicker kicker-light">Paso 2 · Reserva</p>
-        <h2>Envía tu reserva por WhatsApp</h2>
-        <p>Abre tu reserva, revisa el total y confírmala. Te llega un mensaje listo a nuestro WhatsApp y te respondemos para confirmar el cupo y coordinar el pago.</p>
+        <p class="kicker kicker-light">Paso 2 · Pre-reserva sin compromiso</p>
+        <h2>Envía tu pre-reserva por WhatsApp</h2>
+        <p>Así sabemos qué cursos te interesan y nuestro coordinador se contacta contigo para resolver tus dudas. Si te decides, recién ahí formalizamos la reserva.</p>
         <div class="btn-row" data-closing-cta></div>
       </div>
     </div>
   </div>`;
 }
 
-/* ---------- reserva: cálculo, avisos y mensaje ---------- */
+/* ---------- pre-reserva: cálculo, avisos y mensaje ---------- */
 function avisoHorario(ls) {
   const porHora = {};
   ls.forEach((l) => { const h = `${l.curso.dias} · ${l.curso.hora}`; (porHora[h] = porHora[h] || []).push(l); });
@@ -350,14 +343,11 @@ function sugerencia(n) {
   return `Agrega 1 curso más y cada uno baja a ${bs(precioPor(n + 1))}.`;
 }
 
-const inicioElegido = () => CONFIG.inicios.find((f) => f.id === estado.inicio);
 // Los cursos de martes, jueves y sábado no tienen clase el lunes: se avisa su primer día.
 function notaMartes() {
-  const f = inicioElegido();
   const ls = lineas().filter((l) => l.curso.dias === MJS);
-  if (!f || !ls.length) return '';
-  const nombres = [...new Set(ls.map((l) => l.curso.corto))].join(' y ');
-  return `${nombres}: primera clase el ${f.martes}`;
+  if (!ls.length) return '';
+  return `${[...new Set(ls.map((l) => l.curso.corto))].join(' y ')}: primera clase el ${CONFIG.inicioMartes}`;
 }
 
 const NUM = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
@@ -379,22 +369,25 @@ function mensaje() {
   });
   return [
     '¡Hola, Elemental! 👋',
-    'Quiero reservar en los *cursos vacacionales de enero* 🚀',
-    `📅 *Inicio:* ${inicioElegido() ? inicioElegido().texto : '(elige la fecha)'}`,
+    'Quiero hacer una *pre-reserva* (sin compromiso) para los *cursos vacacionales de enero* 🚀',
+    `📅 *Inicio:* ${CONFIG.inicio}`,
     ...(notaMartes() ? [`     ${notaMartes()}`] : []),
     '',
-    '📚 *Cursos:*',
+    '📚 *Cursos que me interesan:*',
     ...filas,
     '',
     `💰 *Total:* ${plural(n, 'curso', 'cursos')} × ${bs(pu)} = *${bs(n * pu)}*`,
     ...(ahorro > 0 ? [`🎉 Ahorro con la promo: ${bs(ahorro)}`] : []),
     '',
-    `🙋 Tutor: ${estado.tutor.trim()}`,
+    `🙋 Papá, mamá o tutor: ${estado.tutor.trim()}`,
+    ...estado.hijos.map((h) => `🧒 Estudiante: ${h.n.trim()}${h.e ? ` · ${h.e} años` : ''}`),
     ...(origen ? [`📍 Vengo de: ${origen}`] : []),
     '',
-    '¡Gracias! 😊',
+    'Quedo a la espera de su contacto. ¡Gracias! 😊',
   ].join('\n');
 }
+
+const EDADES = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 
 function cuerpoReserva() {
   const ls = lineas();
@@ -403,8 +396,8 @@ function cuerpoReserva() {
     return `
     <div class="empty">
       <img src="assets/pj/e-tati-cartel.webp" alt="" width="443" height="800">
-      <h3>Tu reserva está vacía</h3>
-      <p>Agrega los cursos que te interesen y aquí verás el total con tu descuento.</p>
+      <h3>Tu pre-reserva está vacía</h3>
+      <p>Agrega los cursos que te interesen y aquí verás el total con tu descuento. No te compromete a nada.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="#online" data-close-cart>💻 Cursos online</a>
         <a class="btn btn-navy" href="#presencial" data-close-cart>🏫 Cursos presenciales</a>
@@ -415,6 +408,10 @@ function cuerpoReserva() {
   const ahorro = (CONFIG.precios[0] - pu) * n;
   const avisos = avisoHorario(ls);
   return `
+  <div class="sin-compromiso">
+    <b>🤝 Sin ningún compromiso</b>
+    <p>Esta pre-reserva no te obliga a inscribirte ni a pagar. Le llega a nuestro coordinador para saber qué cursos te interesan y contactarte. Si te decides, ahí formalizan la reserva.</p>
+  </div>
   <ul class="lines">
     ${ls.map((l) => `
     <li class="line" style="--c:${l.curso.color}">
@@ -442,17 +439,27 @@ function cuerpoReserva() {
   </div>
 
   <div class="who">
-    <fieldset class="fechas" data-fechas>
-      <legend>¿Cuándo quieres empezar?</legend>
-      <div>
-        ${CONFIG.inicios.map((f) => `<label><input type="radio" name="inicio" value="${f.id}" data-inicio ${estado.inicio === f.id ? 'checked' : ''}><span>${f.texto}</span></label>`).join('')}
-      </div>
-      <p data-nota-martes ${notaMartes() ? '' : 'hidden'}>${esc(notaMartes())}</p>
-    </fieldset>
+    <p class="inicio-info">📅 Inicio: <b>${CONFIG.inicio.toLowerCase()}</b>${notaMartes() ? `<br><small>${esc(notaMartes())}</small>` : ''}</p>
     <label class="field">
       <span>Tu nombre (papá, mamá o tutor)</span>
       <input type="text" data-tutor value="${esc(estado.tutor)}" placeholder="Nombre y apellido" autocomplete="name" maxlength="60" required>
     </label>
+    ${estado.hijos.map((h, i) => `
+    <div class="hijo">
+      <label class="field">
+        <span>Nombre de tu hijo o hija${estado.hijos.length > 1 ? ` (${i + 1})` : ''}</span>
+        <input type="text" data-hijo="${i}" value="${esc(h.n)}" placeholder="Nombre y apellido" autocomplete="off" maxlength="60" required>
+      </label>
+      <label class="field">
+        <span>Edad</span>
+        <select data-edad="${i}" required>
+          <option value="">Elige</option>
+          ${EDADES.map((e) => `<option ${String(h.e) === String(e) ? 'selected' : ''}>${e}</option>`).join('')}
+        </select>
+      </label>
+      ${i > 0 ? `<button class="link-btn" type="button" data-quitar-hijo="${i}">Quitar</button>` : ''}
+    </div>`).join('')}
+    ${estado.hijos.length < 5 ? '<button class="link-btn" type="button" data-otro-hijo>+ Agregar otro niño o niña</button>' : ''}
     <p class="field-error" data-error hidden></p>
   </div>
 
@@ -462,13 +469,13 @@ function cuerpoReserva() {
   </details>
 
   <button class="btn btn-wa btn-block btn-big" type="button" data-send>
-    Confirmar reserva por WhatsApp <span aria-hidden="true">→</span>
+    Enviar la pre-reserva <span aria-hidden="true">→</span>
   </button>
-  <p class="fine">Se abrirá tu WhatsApp con el mensaje listo: solo presiona enviar. Te respondemos por el mismo chat para confirmar el cupo y coordinar el pago.</p>
-  <button class="link-btn" type="button" data-vaciar>🗑️ Vaciar reserva</button>`;
+  <p class="fine">Se abrirá tu WhatsApp con el mensaje listo: solo presiona enviar. Nuestro coordinador te responde por el mismo chat.</p>
+  <button class="link-btn" type="button" data-vaciar>🗑️ Vaciar pre-reserva</button>`;
 }
 
-/* ---------- pintar todo lo que depende de la reserva ---------- */
+/* ---------- pintar todo lo que depende de la pre-reserva ---------- */
 function pintar() {
   const n = totalCupos();
 
@@ -476,19 +483,19 @@ function pintar() {
     const k = el.dataset.foot;
     const cant = estado.items[k] || 0;
     el.innerHTML = cant
-      ? `<div class="added"><span>En tu reserva</span>
+      ? `<div class="added"><span>En tu pre-reserva</span>
            <div class="qty"><button type="button" data-step="-1" data-k="${k}" aria-label="Quitar un cupo">−</button><output>${cant}</output><button type="button" data-step="1" data-k="${k}" aria-label="Agregar un cupo">+</button></div>
          </div>
-         <button class="btn btn-wa btn-block" type="button" data-open-cart>Ver mi reserva</button>`
+         <button class="btn btn-wa btn-block" type="button" data-open-cart>Ver mi pre-reserva</button>`
       : `<div class="from"><b>${bs(CONFIG.precios[0])}</b><span>por curso</span><small>· ${bs(PRECIO_MIN)} c/u llevando ${MAX_TRAMO} o más</small></div>
-         <button class="btn btn-primary btn-block" type="button" data-add="${k}">+ Agregar a mi reserva</button>`;
+         <button class="btn btn-primary btn-block" type="button" data-add="${k}">+ Agregar a mi pre-reserva</button>`;
     el.closest('.course').classList.toggle('is-added', cant > 0);
   });
 
   $$('[data-closing-cta]').forEach((el) => {
     const consulta = `<a class="btn btn-ghost" href="${waLink(textoConsulta())}" target="_blank" rel="noopener">💬 Tengo una consulta</a>`;
     el.innerHTML = n
-      ? `<button class="btn btn-wa" type="button" data-open-cart>Revisar y enviar mi reserva</button>${consulta}`
+      ? `<button class="btn btn-wa" type="button" data-open-cart>Revisar y enviar mi pre-reserva</button>${consulta}`
       : `<a class="btn btn-yellow" href="#${el.closest('[data-panel]').dataset.panel}" data-to-courses>↑ Elegir cursos</a>${consulta}`;
   });
 
@@ -589,26 +596,32 @@ document.addEventListener('click', (e) => {
     cambiar(el.dataset.add, 1);
     contarEvento(`agregar-${el.dataset.add}`, 'Agregó curso a la reserva');
     const n = totalCupos();
-    toast(n === 1 ? '✅ Agregado a tu reserva' : `✅ Agregado · ahora cada curso te sale a ${bs(precioPor(n))}`);
+    toast(n === 1 ? '✅ Agregado a tu pre-reserva, sin compromiso' : `✅ Agregado · ahora cada curso te sale a ${bs(precioPor(n))}`);
     return;
   }
   if (el.dataset.step) { cambiar(el.dataset.k, Number(el.dataset.step)); return; }
   if (el.hasAttribute('data-open-cart')) { contarEvento('abrir-reserva', 'Abrió su reserva'); if (!dialogo.open) dialogo.showModal(); return; }
   if (el.hasAttribute('data-close-cart')) { dialogo.close(); return; }
+  if (el.hasAttribute('data-otro-hijo')) {
+    estado.hijos.push({ n: '', e: '' }); guardar(); pintar();
+    $(`[data-hijo="${estado.hijos.length - 1}"]`).focus();
+    return;
+  }
+  if (el.dataset.quitarHijo) { estado.hijos.splice(Number(el.dataset.quitarHijo), 1); guardar(); pintar(); return; }
   if (el.hasAttribute('data-vaciar')) {
-    if (window.confirm('¿Deseas eliminar todos los cursos de tu reserva?')) {
-      estado.items = {}; estado.alumnos = {}; guardar(); pintar();
+    if (window.confirm('¿Deseas eliminar todos los cursos de tu pre-reserva?')) {
+      estado.items = {}; guardar(); pintar();
     }
     return;
   }
   if (el.hasAttribute('data-send')) {
     $$('.is-bad', dialogo).forEach((x) => x.classList.remove('is-bad'));
-    if (!inicioElegido()) {
-      $('[data-fechas]').classList.add('is-bad');
-      return errorReserva('Elige la fecha de inicio: 4 u 11 de enero.', $('[data-inicio]'));
-    }
     if (!estado.tutor.trim()) return errorReserva('Escribe tu nombre para que sepamos a quién responder.', $('[data-tutor]'));
-    contarEvento('reserva-enviada', 'Envió reserva por WhatsApp');
+    const sinNombre = estado.hijos.findIndex((h) => !h.n.trim());
+    if (sinNombre >= 0) return errorReserva('Escribe el nombre de tu hijo o hija.', $(`[data-hijo="${sinNombre}"]`));
+    const sinEdad = estado.hijos.findIndex((h) => !h.e);
+    if (sinEdad >= 0) return errorReserva('Elige la edad de tu hijo o hija.', $(`[data-edad="${sinEdad}"]`));
+    contarEvento('reserva-enviada', 'Envió pre-reserva por WhatsApp');
     window.open(waLink(mensaje()), '_blank', 'noopener');
   }
 });
@@ -617,11 +630,10 @@ document.addEventListener('input', (e) => {
   const el = e.target;
   if (el.matches('[data-tutor]')) {
     estado.tutor = el.value;
-  } else if (el.matches('[data-inicio]')) {
-    estado.inicio = el.value;
-    $('[data-fechas]').classList.remove('is-bad');
-    const nota = $('[data-nota-martes]');
-    nota.textContent = notaMartes(); nota.hidden = !nota.textContent;
+  } else if (el.matches('[data-hijo]')) {
+    estado.hijos[el.dataset.hijo].n = el.value;
+  } else if (el.matches('[data-edad]')) {
+    estado.hijos[el.dataset.edad].e = el.value;
   } else return;
   el.classList.remove('is-bad');
   const err = $('[data-error]'); if (err) err.hidden = true;
