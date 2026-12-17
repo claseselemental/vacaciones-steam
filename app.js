@@ -15,6 +15,7 @@ const CONFIG = {
     { dia: 'Jueves 7 de enero', abre: '2027-01-07T19:00:00-04:00', fin: '2027-01-07T21:00:00-04:00' },
   ],
   claseHora: '7:30 de la noche',
+  claseGrupo: 'https://chat.whatsapp.com/Gieaou5vM0B4dmh40yDCbr',  // grupo de WhatsApp con el enlace y los recordatorios
   claseZoom: { url: 'https://us06web.zoom.us/j/81804380792?pwd=Ge9jLq3zEYX6kXM8OCgo1nIDarfPvc.1', id: '818 0438 0792', codigo: '199336' },
 };
 
@@ -261,7 +262,12 @@ function claseHTML() {
       <div class="btn-row">
         ${cs.map((c) => `<a class="btn btn-yellow" data-clase="${c.fin.slice(0, 10)}" href="${waLink(textoClase(c))}" target="_blank" rel="noopener">${c.dia}</a>`).join('')}
       </div>
-      <p class="clase-nota">${cs.length > 1 ? 'Las dos fechas tienen el mismo contenido. ' : ''}Toca el día y te enviamos el enlace de Zoom por WhatsApp. Ese día, desde las 7:00 de la noche, también podrás entrar con un botón en esta misma página.</p>`}
+      <p class="clase-nota">${cs.length > 1 ? 'Las dos fechas tienen el mismo contenido. ' : ''}Toca el día y te enviamos el enlace de Zoom por WhatsApp.</p>
+      <div class="clase-grupo">
+        <p><b>¿Temes olvidarte?</b> Únete al grupo: ahí estará el enlace y te avisaremos antes de empezar.</p>
+        <a class="btn btn-wa btn-block" data-grupo href="${CONFIG.claseGrupo}" target="_blank" rel="noopener">Unirme al grupo de WhatsApp</a>
+      </div>
+      <p class="clase-nota">Ese día, desde las 7:00 de la noche, también podrás entrar con un botón en esta misma página.</p>`}
     </div>
   </section>`;
 }
@@ -616,6 +622,7 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('button, a');
   if (!el) return;
   if (el.dataset.clase) { contarEvento(`clase-informativa-${el.dataset.clase}`, 'Pidió enlace de la clase informativa'); return; }
+  if (el.hasAttribute('data-grupo')) { contarEvento('grupo-clase-informativa', 'Abrió el grupo de WhatsApp de la clase informativa'); return; }
   if (el.dataset.zoom) { contarEvento(`entro-zoom-${el.dataset.zoom}`, 'Entró al Zoom de la clase informativa'); return; }
   if (el.hasAttribute('data-ir-clase')) { $('.clase', el.closest('[data-panel]')).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (el.matches('a[href*="api.whatsapp.com"]')) contarEvento(el.hasAttribute('data-wa-flotante') ? 'clic-wa-flotante' : 'clic-consulta-whatsapp', el.hasAttribute('data-wa-flotante') ? 'Clic: botón flotante de WhatsApp' : 'Clic: consulta por WhatsApp');
