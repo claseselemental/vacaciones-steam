@@ -320,7 +320,7 @@ function panelModalidad(mod) {
     <p class="kicker">Promo vacaciones de enero</p>
     <h2>Mientras más cursos, pagas menos por cada uno</h2>
     <ul class="prices prices-compact">${preciosHTML()}</ul>
-    <p class="factura">🧾 <span><b>Todos los pagos son facturados</b> con factura electrónica.</span></p>
+    <p class="factura">🧾 <b>Todo pago es facturado.</b></p>
     <p class="fine-left">Vale para un mismo niño o para hermanos, primos y amigos que se inscriban juntos. Pueden elegir cursos distintos y mezclar online y presencial.</p>
     ${amigosHTML()}
   </div>
@@ -499,7 +499,6 @@ function cuerpoReserva() {
     <div class="sum-row"><span>${plural(n, 'curso', 'cursos')} × ${bs(pu)}</span><b>${bs(n * pu)}</b></div>
     ${ahorro > 0 ? `<div class="sum-row sum-save"><span>Ahorras con la promo</span><b>${bs(ahorro)}</b></div>` : ''}
     <p class="sum-hint">${sugerencia(n)}${n < MAX_TRAMO ? ' También cuentan los cursos de sus amigos.' : ''}</p>
-    <p class="factura">🧾 <span><b>Todos los pagos son facturados</b> con factura electrónica.</span></p>
   </div>
 
   <div class="who">
