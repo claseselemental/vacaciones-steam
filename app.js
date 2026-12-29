@@ -65,7 +65,7 @@ const CURSOS = {
   },
   videojuegosia: {
     nombre: 'Creación de videojuegos con IA', corto: 'Videojuegos con IA', nuevo: true,
-    edadMin: 14, edadTexto: '14 años en adelante', dias: MJS, hora: '17:00 – 18:30',
+    edadMin: 14, dias: MJS, hora: '17:00 – 18:30', horaPresencial: '15:00 – 16:30',
     color: '#7B3FB5', video: 'uhZ3wmZBMDo', img: 'assets/cursos/videojuegos-ia.webp',
     desc: 'Trabajan como desarrolladores: usan inteligencia artificial, con Antigravity y Claude, para crear un videojuego con enemigos, niveles, sonido y récords.',
     logro: 'Publican su videojuego en la web y lo presentan en un Demo Day.',
@@ -97,7 +97,7 @@ const CURSOS = {
   },
   mbot: {
     nombre: 'Robótica con mBot', corto: 'Robótica con mBot',
-    nivel: 'Básico', edadMin: 10, edadMax: 14, dias: LMV, hora: '11:00 – 12:30',
+    nivel: 'Básico', edadMin: 10, edadMax: 17, dias: LMV, hora: '11:00 – 12:30',
     color: '#2447A8', video: '5QEtL1sIUH4', img: 'assets/cursos/mbot.webp',
     desc: 'Conocen por dentro un robot educativo y lo programan por bloques: controlan sus ruedas, luces y sonidos, y le enseñan a «sentir» lo que tiene alrededor.',
     logro: 'Su robot esquiva obstáculos, sigue una línea y compite en mini sumo.',
@@ -156,7 +156,7 @@ const PRECIO_MIN = CONFIG.precios[MAX_TRAMO - 1];
 const waLink = (texto) => `https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(texto)}`;
 // Un curso puede tener otra hora en presencial (horaPresencial).
 const horaDe = (c, mod) => (mod === 'presencial' && c.horaPresencial) || c.hora;
-const edadTexto = (c) => c.edadTexto || `${c.edadMin} a ${c.edadMax || 17} años`;
+const edadTexto = (c) => `${c.edadMin} a ${c.edadMax || 17} años`;
 
 /* ---------- estado de la pre-reserva ---------- */
 const CLAVE = 'elemental-vacacional-reserva-enero';
@@ -480,7 +480,7 @@ function mensaje() {
   ].join('\n');
 }
 
-const EDADES = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, '18 o más'];
+const EDADES = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 
 function cuerpoReserva() {
   const ls = lineas();
