@@ -34,7 +34,7 @@ const CURSOS = {
   mcreator: {
     nombre: 'Creación de mods para Minecraft con MCreator', corto: 'Mods con MCreator',
     nivel: 'Básico', edadMin: 10, dias: LMV, hora: '15:00 – 16:30',
-    color: '#1F4FBF', video: 'hltRsYg3JiU', img: 'assets/cursos/mcreator.webp',
+    color: '#1F4FBF', video: 'hltRsYg3JiU', img: 'assets/cursos/mcreator-2.webp',
     desc: 'Dejan de usar mods de otros y hacen los suyos: diseñan bloques, herramientas, armaduras y criaturas, y programan cómo se comportan dentro del juego.',
     logro: 'Terminan con su propio mod: objetos, un bioma y una criatura creados por ellos.',
     clases: ['Introducción a MCreator y texturas 2D', 'Herramientas y bloques para Minecraft', 'Armaduras y programación de eventos', 'Biomas y dimensiones', 'Modelado 3D básico con Blockbench', 'Entidades e inteligencia artificial básica'],
@@ -105,13 +105,16 @@ const CURSOS = {
   },
 };
 
+const PROGRAMACION = ['minecraft', 'roblox', 'mcreator', 'python', 'chatbot', 'videojuegosia'];
+const ROBOTICA = ['microbit', 'mbot', 'lego', 'arduino'];
+
 const MODALIDADES = {
   online: {
     titulo: 'Online', emoji: '💻', etiqueta: 'Modalidad online',
     h1: 'Cursos vacacionales de enero online',
     lead: 'Clases en vivo por Zoom con profesor, desde casa. Para estudiantes de toda Bolivia.',
     mascota: 'assets/pj/e-tati.webp',
-    cursos: ['chatbot', 'videojuegosia', 'minecraft', 'mcreator', 'roblox', 'python'],
+    cursos: PROGRAMACION,
     datos: [
       ['Inicio', 'Lunes 11 de enero'],
       ['Duración', '2 semanas · 3 clases por semana'],
@@ -125,7 +128,11 @@ const MODALIDADES = {
     h1: 'Cursos vacacionales de enero presenciales en La Paz',
     lead: 'Clases en nuestras aulas de la Av. 6 de Agosto, con el profesor al lado. Solo en la ciudad de La Paz.',
     mascota: 'assets/pj/e-lumo-mbot.webp',
-    cursos: ['microbit', 'arduino', 'chatbot', 'videojuegosia', 'minecraft', 'mcreator', 'roblox', 'lego', 'mbot', 'python'],
+    cursos: [...PROGRAMACION, ...ROBOTICA],
+    grupos: [
+      { id: 'programacion', emoji: '💻', titulo: 'Cursos de programación', corto: 'Programación', cursos: PROGRAMACION },
+      { id: 'robotica', emoji: '🤖', titulo: 'Cursos de robótica', corto: 'Robótica', cursos: ROBOTICA },
+    ],
     datos: [
       ['Inicio', 'Lunes 11 de enero'],
       ['Duración', '2 semanas · 3 clases por semana'],
@@ -153,10 +160,10 @@ const edadTexto = (c) => c.edadTexto || `${c.edadMin} a ${c.edadMax || 17} años
 
 /* ---------- estado de la pre-reserva ---------- */
 const CLAVE = 'elemental-vacacional-reserva-enero';
-let estado = { items: {}, tutor: '', hijos: [{ n: '', e: '' }], amigos: '' };
+let estado = { items: {}, tutor: '', hijos: [{ n: '', e: '' }] };
 try {
   const g = JSON.parse(localStorage.getItem(CLAVE));
-  if (g && typeof g.items === 'object') estado = { items: g.items, tutor: g.tutor || '', hijos: Array.isArray(g.hijos) && g.hijos.length ? g.hijos : estado.hijos, amigos: g.amigos || '' };
+  if (g && typeof g.items === 'object') estado = { items: g.items, tutor: g.tutor || '', hijos: Array.isArray(g.hijos) && g.hijos.length ? g.hijos : estado.hijos };
 } catch (e) { /* sin almacenamiento: la página funciona igual */ }
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {} };
 
@@ -198,16 +205,6 @@ function cambiar(k, delta) {
   else estado.items[k] = n;
   guardar(); pintar();
 }
-
-/* ---------- promo con amigos ---------- */
-const textoInvitar = () => `¡Hola! 👋 Estoy viendo los cursos vacacionales de enero de Elemental: programación, videojuegos y robótica para chicos de 8 a 17 años. Si inscribimos juntos a nuestros hijos, nos sale más barato a todos: desde ${bs(PRECIO_MIN)} por curso. ¿Te animas? 👉 https://vacaciones.elementalschool.com/`;
-// Sin número de teléfono, WhatsApp deja elegir a quién enviar el mensaje.
-const botonInvitar = (lugar) => `<a class="btn btn-invitar" data-invitar="${lugar}" href="https://api.whatsapp.com/send?text=${encodeURIComponent(textoInvitar())}" target="_blank" rel="noopener">Invitar a otra mamá por WhatsApp</a>`;
-const amigosHTML = () => `
-    <div class="amigos">
-      <p><b>¿Se animan ${MAX_TRAMO} amigos?</b> Con un curso cada uno, cada familia paga <b>${bs(PRECIO_MIN)}</b> en lugar de ${bs(CONFIG.precios[0])}.</p>
-      ${botonInvitar('promo')}
-    </div>`;
 
 /* ---------- precios ---------- */
 function preciosHTML() {
@@ -353,7 +350,6 @@ function panelModalidad(mod) {
     <ul class="prices prices-compact">${preciosHTML()}</ul>
     <p class="factura">🧾 <b>Todo pago es facturado.</b></p>
     <p class="fine-left">Vale para un mismo niño o para hermanos, primos y amigos que se inscriban juntos. Pueden elegir cursos distintos y mezclar online y presencial.</p>
-    ${amigosHTML()}
   </div>
 
   <div class="wrap block block-tight">
@@ -362,7 +358,12 @@ function panelModalidad(mod) {
       <h2>${m.cursos.length} cursos ${mod === 'online' ? 'online' : 'presenciales'} para enero</h2>
       <p class="section-lead">Mira el video, revisa el horario y agrégalo a tu pre-reserva. No te compromete a nada. ${esc(m.necesita)}</p>
     </div>
-    <div class="courses">${m.cursos.map((id) => tarjeta(mod, id)).join('')}</div>
+    ${m.grupos ? `
+    <div class="grupo-nav">${m.grupos.map((g) => `<button type="button" data-ir-grupo="${g.id}">${g.emoji} ${g.corto} (${g.cursos.length})</button>`).join('')}</div>
+    ${m.grupos.map((g) => `
+    <h3 class="grupo-titulo" id="grupo-${g.id}">${g.emoji} ${g.titulo}</h3>
+    <div class="courses courses-${g.id}">${g.cursos.map((id) => tarjeta(mod, id)).join('')}</div>`).join('')}`
+    : `<div class="courses">${m.cursos.map((id) => tarjeta(mod, id)).join('')}</div>`}
     ${claseHTML()}
     <a class="switch-card" href="#${otra}">
       <span aria-hidden="true">${MODALIDADES[otra].emoji}</span>
@@ -397,7 +398,7 @@ function panelModalidad(mod) {
         </div>
       </div>
       <div class="gift">
-        <div class="gift-video">${portada('assets/cursos/tinkercad.webp', CONFIG.videoRegalo, 'Diseño 3D con Tinkercad')}</div>
+        <div class="gift-video">${portada('assets/cursos/tinkercad-2.webp', CONFIG.videoRegalo, 'Diseño 3D con Tinkercad')}</div>
         <div>
           <span class="pill pill-yellow">🎁 Gratis con cualquier curso</span>
           <h3>Curso de Diseño 3D con Tinkercad</h3>
@@ -473,7 +474,6 @@ function mensaje() {
     '',
     `🙋 Papá, mamá o tutor: ${estado.tutor.trim()}`,
     ...estado.hijos.map((h) => `🧒 Estudiante: ${h.n.trim()}${h.e ? ` · ${h.e} años` : ''}`),
-    ...(estado.amigos.trim() ? [`👭 Nos inscribimos junto con: ${estado.amigos.trim()}`] : []),
     ...(origen ? [`📍 Vengo de: ${origen}`] : []),
     '',
     'Quedo a la espera de su contacto. ¡Gracias! 😊',
@@ -528,7 +528,7 @@ function cuerpoReserva() {
   <div class="summary">
     <div class="sum-row"><span>${plural(n, 'curso', 'cursos')} × ${bs(pu)}</span><b>${bs(n * pu)}</b></div>
     ${ahorro > 0 ? `<div class="sum-row sum-save"><span>Ahorras con la promo</span><b>${bs(ahorro)}</b></div>` : ''}
-    <p class="sum-hint">${sugerencia(n)}${n < MAX_TRAMO ? ' También cuentan los cursos de sus amigos.' : ''}</p>
+    <p class="sum-hint">${sugerencia(n)}</p>
   </div>
 
   <div class="who">
@@ -553,14 +553,6 @@ function cuerpoReserva() {
       ${i > 0 ? `<button class="link-btn" type="button" data-quitar-hijo="${i}">Quitar</button>` : ''}
     </div>`).join('')}
     ${estado.hijos.length < 5 ? '<button class="link-btn" type="button" data-otro-hijo>+ Agregar otro niño o niña</button>' : ''}
-    <div class="con-amigos">
-      <label class="field">
-        <span>¿Se inscribe con amigos? Escribe el nombre de la otra mamá o papá <i>(opcional)</i></span>
-        <input type="text" data-amigos value="${esc(estado.amigos)}" placeholder="Nombre y apellido" autocomplete="off" maxlength="100">
-      </label>
-      <p>Si cada familia hace su pre-reserva, el coordinador suma los cursos y les confirma el precio de grupo.</p>
-      ${botonInvitar('reserva')}
-    </div>
     <p class="field-error" data-error hidden></p>
   </div>
 
@@ -673,9 +665,9 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('button, a');
   if (!el) return;
   if (el.dataset.clase) { contarEvento(`clase-informativa-${el.dataset.clase}`, 'Pidió enlace de la clase informativa'); return; }
-  if (el.dataset.invitar) { contarEvento(`invitar-mama-${el.dataset.invitar}`, 'Invitó a otra mamá por WhatsApp'); return; }
   if (el.hasAttribute('data-grupo')) { contarEvento('grupo-clase-informativa', 'Abrió el grupo de WhatsApp de la clase informativa'); return; }
   if (el.dataset.zoom) { contarEvento(`entro-zoom-${el.dataset.zoom}`, 'Entró al Zoom de la clase informativa'); return; }
+  if (el.dataset.irGrupo) { $(`#grupo-${el.dataset.irGrupo}`).scrollIntoView({ block: 'start' }); return; }
   if (el.dataset.irCurso) {
     // Cambia de pestaña y baja hasta la tarjeta del curso.
     history.pushState(null, '', `#${el.dataset.irCurso.split(':')[0]}`);
@@ -743,8 +735,6 @@ document.addEventListener('input', (e) => {
   const el = e.target;
   if (el.matches('[data-tutor]')) {
     estado.tutor = el.value;
-  } else if (el.matches('[data-amigos]')) {
-    estado.amigos = el.value;
   } else if (el.matches('[data-hijo]')) {
     estado.hijos[el.dataset.hijo].n = el.value;
   } else if (el.matches('[data-edad]')) {
@@ -780,7 +770,6 @@ setInterval(() => {
 }, 20000);
 $$('[data-nuevos]').forEach((el) => { el.innerHTML = nuevosHTML(); });
 $$('[data-prices]').forEach((el) => { el.innerHTML = preciosHTML(); });
-$$('[data-amigos-promo]').forEach((el) => { el.innerHTML = amigosHTML(); });
 $$('[data-wa-consulta]').forEach((el) => { el.href = waLink(textoConsulta()); });
 if (origen && !sessionStorage.getItem('origen-contado')) {
   contarEvento(`origen-${origen.toLowerCase()}`, `Origen: ${origen}`);
