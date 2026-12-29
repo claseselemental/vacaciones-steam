@@ -73,7 +73,7 @@ const CURSOS = {
   },
   microbit: {
     nombre: 'Robótica con micro:bit', corto: 'Robótica con micro:bit', nuevo: true,
-    nivel: 'Básico', edadMin: 8, edadMax: 11, dias: MJS, hora: '15:00 – 16:30',
+    nivel: 'Básico', edadMin: 8, edadMax: 11, dias: MJS, hora: '15:00 – 16:30', horaSabado: '9:30 – 11:00',
     color: '#1559D6', video: 'xiay_C_gSPU', img: 'assets/cursos/microbit.webp',
     desc: 'Su primer paso en la robótica: programan por bloques una pequeña computadora que siente su entorno y responde con luces, imágenes y sonidos. No necesitan experiencia.',
     logro: 'Diseñan y presentan en equipo una solución para su colegio.',
@@ -81,7 +81,7 @@ const CURSOS = {
   },
   arduino: {
     nombre: 'Robótica creativa con Arduino', corto: 'Robótica con Arduino', nuevo: true,
-    nivel: 'Básico', edadMin: 12, dias: MJS, hora: '16:45 – 18:15',
+    nivel: 'Básico', edadMin: 12, dias: MJS, hora: '16:45 – 18:15', horaSabado: '11:15 – 12:45',
     color: '#12803F', video: 'M9odQKoHx3c', img: 'assets/cursos/arduino.webp',
     desc: 'Arman circuitos de verdad y los programan con Arduino Uno: empiezan con luces LED y avanzan hasta sensores, motores y sistemas automáticos. No necesitan experiencia.',
     logro: 'Terminan seis proyectos hechos con sus propias manos.',
@@ -156,6 +156,10 @@ const PRECIO_MIN = CONFIG.precios[MAX_TRAMO - 1];
 const waLink = (texto) => `https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(texto)}`;
 // Un curso puede tener otra hora en presencial (horaPresencial).
 const horaDe = (c, mod) => (mod === 'presencial' && c.horaPresencial) || c.hora;
+// Y otra hora los sábados (horaSabado): entonces el horario se muestra en dos partes.
+const horarios = (c, mod) => (c.horaSabado
+  ? [{ dias: 'Martes y jueves', hora: horaDe(c, mod) }, { dias: 'Sábado', hora: c.horaSabado }]
+  : [{ dias: c.dias, hora: horaDe(c, mod) }]);
 const edadTexto = (c) => `${c.edadMin} a ${c.edadMax || 17} años`;
 
 /* ---------- estado de la pre-reserva ---------- */
@@ -252,8 +256,8 @@ function tarjeta(mod, id) {
       <p class="course-level">${c.nuevo ? '<span class="nuevo-tag">Nuevo</span>' : ''}${c.nivel ? `${esc(c.nivel)} · ` : ''}${esc(edadTexto(c))}</p>
       <h3>${esc(c.nombre)}</h3>
       <dl class="when">
-        <div><dt>📆 Días</dt><dd>${esc(c.dias)}</dd></div>
-        <div><dt>⏰ Hora</dt><dd>${esc(horaDe(c, mod))}</dd></div>
+        ${horarios(c, mod).map((h) => `<div><dt>📆 ${h.dias === 'Sábado' ? 'Día' : 'Días'}</dt><dd>${esc(h.dias)}</dd></div>
+        <div><dt>⏰ Hora</dt><dd>${esc(h.hora)}</dd></div>`).join('')}
       </dl>
       <p class="course-desc">${esc(c.desc)}</p>
       <p class="course-goal"><b>🏁 Al terminar:</b> ${esc(c.logro)}</p>
@@ -422,12 +426,32 @@ function panelModalidad(mod) {
 }
 
 /* ---------- pre-reserva: cálculo, avisos y mensaje ---------- */
+// Días en que dos cursos se cruzan, aunque sea solo una parte de la clase.
+const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const minutos = (hora) => hora.split('–').map((t) => { const [h, m] = t.trim().split(':').map(Number); return h * 60 + m; });
+
+function diasQueSeCruzan(a, b) {
+  const rango = (l, dia) => {
+    const h = horarios(l.curso, l.mod).find((x) => x.dias.toLowerCase().includes(dia));
+    return h && minutos(h.hora);
+  };
+  return DIAS.filter((dia) => {
+    const x = rango(a, dia);
+    const y = rango(b, dia);
+    return x && y && x[0] < y[1] && y[0] < x[1];
+  });
+}
+
 function avisoHorario(ls) {
-  const porHora = {};
-  ls.forEach((l) => { const h = `${l.curso.dias} · ${horaDe(l.curso, l.mod)}`; (porHora[h] = porHora[h] || []).push(l); });
-  return Object.entries(porHora)
-    .filter(([, g]) => g.length > 1)
-    .map(([h, g]) => `<b>${g.map((l) => `${esc(l.curso.corto)} (${MODALIDADES[l.mod].titulo.toLowerCase()})`).join(' y ')}</b> son a la misma hora: ${esc(h.toLowerCase())}. Está bien si son para niños distintos.`);
+  const nombre = (l) => `${esc(l.curso.corto)} (${MODALIDADES[l.mod].titulo.toLowerCase()})`;
+  const avisos = [];
+  ls.forEach((a, i) => ls.slice(i + 1).forEach((b) => {
+    const dias = diasQueSeCruzan(a, b);
+    if (!dias.length) return;
+    const lista = dias.length > 1 ? `${dias.slice(0, -1).join(', ')} y ${dias[dias.length - 1]}` : dias[0];
+    avisos.push(`<b>${nombre(a)} y ${nombre(b)}</b> se cruzan de horario (${lista}). Está bien si son para niños distintos.`);
+  }));
+  return avisos;
 }
 
 function sugerencia(n) {
@@ -456,7 +480,7 @@ function mensaje() {
     const m = MODALIDADES[l.mod];
     filas.push([
       `${NUM[i] || `${i + 1}.`} *${l.curso.corto}* · ${m.emoji} ${m.titulo}${l.cant > 1 ? ` · ${l.cant} cupos` : ''}`,
-      `     🗓️ ${l.curso.dias} · ⏰ ${horaDe(l.curso, l.mod)}`,
+      ...horarios(l.curso, l.mod).map((h) => `     🗓️ ${h.dias} · ⏰ ${h.hora}`),
     ].join('\n'));
     i++;
   });
@@ -512,7 +536,7 @@ function cuerpoReserva() {
         <div>
           <span class="pill">${MODALIDADES[l.mod].emoji} ${MODALIDADES[l.mod].titulo}</span>
           <h3>${esc(l.curso.corto)}</h3>
-          <p>${esc(l.curso.dias)} · ${esc(horaDe(l.curso, l.mod))}</p>
+          <p>${horarios(l.curso, l.mod).map((h) => `${esc(h.dias)} · ${esc(h.hora)}`).join('<br>')}</p>
         </div>
         <div class="qty" role="group" aria-label="Cupos para ${esc(l.curso.corto)}">
           <button type="button" data-step="-1" data-k="${l.k}" aria-label="Quitar un cupo">−</button>
