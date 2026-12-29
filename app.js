@@ -4,19 +4,16 @@ const CONFIG = {
   whatsapp: '59171537266',            // 591 + número, sin espacios
   inicio: 'Lunes 11 de enero',
   inicioMartes: 'martes 12 de enero',  // primera clase de los cursos de martes, jueves y sábado
-  duracion: '2 semanas · 6 clases de 1 h 30 min',
+  duracion: '2 semanas · 6 clases de 1 hora y media',
   precios: [259, 239, 219],           // precio por curso con 1, 2 y 3 o más cursos
   mapa: 'https://www.google.com/maps/search/?api=1&query=Elemental+Bolivia+Av.+6+de+Agosto+2570+La+Paz',
   videoRegalo: 'QEk_d3gRSiI',
-  // Clase y charla informativa por Zoom. Entre «abre» y «fin» sale el botón para entrar;
-  // después de «fin» esa fecha desaparece sola de la página.
+  // Clase y charla demostrativa gratuita por Zoom: después de «fin» esa fecha desaparece sola de la página.
   clases: [
-    { dia: 'Martes 5 de enero', abre: '2027-01-05T19:00:00-04:00', fin: '2027-01-05T21:00:00-04:00' },
-    { dia: 'Jueves 7 de enero', abre: '2027-01-07T19:00:00-04:00', fin: '2027-01-07T21:00:00-04:00' },
+    { dia: 'Martes 5 de enero', fin: '2027-01-05T21:00:00-04:00' },
+    { dia: 'Jueves 7 de enero', fin: '2027-01-07T21:00:00-04:00' },
   ],
-  claseHora: '7:30 de la noche',
-  claseGrupo: 'https://chat.whatsapp.com/Gieaou5vM0B4dmh40yDCbr',  // grupo de WhatsApp con el enlace y los recordatorios
-  claseZoom: { url: 'https://us06web.zoom.us/j/81804380792?pwd=Ge9jLq3zEYX6kXM8OCgo1nIDarfPvc.1', id: '818 0438 0792', codigo: '199336' },
+  claseHora: '7:30 pm',
 };
 
 const LMV = 'Lunes, miércoles y viernes';
@@ -110,23 +107,23 @@ const ROBOTICA = ['microbit', 'mbot', 'lego', 'arduino'];
 
 const MODALIDADES = {
   online: {
-    titulo: 'Online', emoji: '💻', etiqueta: 'Modalidad online',
-    h1: 'Cursos vacacionales de enero online',
-    lead: 'Clases en vivo por Zoom con profesor, desde casa. Para estudiantes de toda Bolivia.',
+    titulo: 'Virtual', emoji: '💻',
+    h1: 'Cursos vacacionales virtuales de enero',
+    lead: 'En vivo por Zoom, para toda Bolivia.',
     mascota: 'assets/pj/e-tati.webp',
     cursos: PROGRAMACION,
     datos: [
       ['Inicio', 'Lunes 11 de enero'],
-      ['Duración', '2 semanas · 3 clases por semana'],
-      ['Edades', '8 a 17 años, según el curso'],
-      ['Modalidad', 'En vivo por Zoom'],
+      ['Duración', CONFIG.duracion],
+      ['Edades', '8 a 17 años'],
     ],
-    necesita: '💻 Solo necesita una computadora o laptop con internet.',
+    tituloCursos: 'cursos virtuales de programación',
+    necesita: '💻 <b>Requisito:</b> computadora o laptop con acceso a internet.',
   },
   presencial: {
-    titulo: 'Presencial', emoji: '🏫', etiqueta: 'Modalidad presencial',
-    h1: 'Cursos vacacionales de enero presenciales en La Paz',
-    lead: 'Clases en nuestras aulas de la Av. 6 de Agosto, con el profesor al lado. Solo en la ciudad de La Paz.',
+    titulo: 'Presencial', emoji: '🏫',
+    h1: 'Cursos vacacionales presenciales de enero',
+    lead: 'En la ciudad de La Paz, con el profesor al lado.',
     mascota: 'assets/pj/e-lumo-mbot.webp',
     cursos: [...PROGRAMACION, ...ROBOTICA],
     grupos: [
@@ -135,10 +132,11 @@ const MODALIDADES = {
     ],
     datos: [
       ['Inicio', 'Lunes 11 de enero'],
-      ['Duración', '2 semanas · 3 clases por semana'],
-      ['Edades', '8 a 17 años, según el curso'],
+      ['Duración', CONFIG.duracion],
+      ['Edades', '8 a 17 años'],
       ['Dónde', 'Av. 6 de Agosto #2570, piso 2'],
     ],
+    tituloCursos: 'cursos presenciales de programación y robótica',
     necesita: '🤖 Usan las computadoras y los kits de robótica de la academia.',
   },
 };
@@ -151,7 +149,6 @@ const bs = (n) => 'Bs ' + n.toLocaleString('es-BO');
 const precioPor = (n) => CONFIG.precios[Math.min(Math.max(n, 1), CONFIG.precios.length) - 1];
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const MAX_TRAMO = CONFIG.precios.length;
-const PRECIO_MIN = CONFIG.precios[MAX_TRAMO - 1];
 // api.whatsapp.com conserva los emojis; wa.me a veces los cambia por «?»
 const waLink = (texto) => `https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(texto)}`;
 // Un curso puede tener otra hora en presencial (horaPresencial).
@@ -162,12 +159,12 @@ const horarios = (c, mod) => (c.horaSabado
   : [{ dias: c.dias, hora: horaDe(c, mod) }]);
 const edadTexto = (c) => `${c.edadMin} a ${c.edadMax || 17} años`;
 
-/* ---------- estado de la pre-reserva ---------- */
+/* ---------- estado de la lista de interés ---------- */
 const CLAVE = 'elemental-vacacional-reserva-enero';
-let estado = { items: {}, tutor: '', hijos: [{ n: '', e: '' }] };
+let estado = { items: {}, tutor: '', hijos: [{ n: '', e: '' }], clase: '' };
 try {
   const g = JSON.parse(localStorage.getItem(CLAVE));
-  if (g && typeof g.items === 'object') estado = { items: g.items, tutor: g.tutor || '', hijos: Array.isArray(g.hijos) && g.hijos.length ? g.hijos : estado.hijos };
+  if (g && typeof g.items === 'object') estado = { items: g.items, tutor: g.tutor || '', hijos: Array.isArray(g.hijos) && g.hijos.length ? g.hijos : estado.hijos, clase: g.clase || '' };
 } catch (e) { /* sin almacenamiento: la página funciona igual */ }
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {} };
 
@@ -243,6 +240,8 @@ const ICONOS = {
   diploma: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 8h10M7 11h6"/><circle cx="16" cy="17" r="2.5"/><path d="M14.8 19l-.8 3 2-1 2 1-.8-3"/></svg>',
   chat: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10.5l2.2 2.2L15 8"/></svg>',
   trofeo: '<svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/></svg>',
+  programas: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 7v5M9.6 10l2.4 2.4 2.4-2.4M8 20h8"/></svg>',
+  regalo: '<svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20M12 7.5C9 7.5 7.5 6.3 7.5 5S10.500 3 12 7.5c1.500-4.500 4.500-3.800 4.500-2.500S15 7.500 12 7.500"/></svg>',
 };
 
 /* ---------- pestañas de modalidad ---------- */
@@ -271,40 +270,25 @@ function tarjeta(mod, id) {
 }
 
 const clasesVigentes = () => CONFIG.clases.filter((c) => new Date(c.fin) > new Date());
-const claseAbierta = () => clasesVigentes().find((c) => new Date(c.abre) <= new Date());
-const textoClase = (c) => `¡Hola, Elemental! 👋 Quiero participar con mi hijo en la *clase y charla informativa* por Zoom del *${c.dia.toLowerCase()}* a las ${CONFIG.claseHora}. ¿Me envían el enlace? 😊${lineaOrigen()}`;
 const fechasClase = () => clasesVigentes().map((c) => c.dia.toLowerCase().replace(' de enero', '')).join(' y ') + ' de enero';
 
-// Invitación a la clase informativa: se muestra en el inicio y en las dos modalidades.
+// Anuncio de la clase demostrativa (solo informa, el día se elige al pedir información): se muestra en el inicio y en las dos modalidades.
 function claseHTML() {
   const cs = clasesVigentes();
   if (!cs.length) return '';
-  const hoy = claseAbierta();
   return `
-  <section class="clase" aria-label="Clase y charla informativa">
+  <section class="clase" aria-label="Clase y charla demostrativa gratuita">
     <img class="clase-img" src="assets/pj/e-laptops.webp" alt="Los personajes de Elemental con sus laptops" width="900" height="520" loading="lazy">
     <div>
-      <p class="kicker kicker-light">Para papás e hijos · En vivo por Zoom</p>
+      <p class="kicker kicker-light">Clase y charla demostrativa gratuita · Por Zoom</p>
       <h2>¿No sabes qué curso elegir? Pruébenlos juntos</h2>
-      <p>Ven con tu hijo a nuestra clase y charla informativa.</p>
       <ul>
-        <li><b>Para ti:</b> te explicamos de qué se trata cada curso, sus horarios y precios.</li>
+        <li><b>Para ti:</b> te explicamos los cursos, horarios y precios.</li>
         <li><b>Para tu hijo:</b> hace un primer ejercicio de cada curso y descubre cuál le gusta más.</li>
       </ul>
-      ${hoy ? `
-      <p class="clase-elige">La clase es hoy a las ${CONFIG.claseHora}. Entra aquí:</p>
-      <div class="btn-row"><a class="btn btn-yellow btn-big" data-zoom="${hoy.fin.slice(0, 10)}" href="${CONFIG.claseZoom.url}" target="_blank" rel="noopener">🎥 Entrar a la clase por Zoom</a></div>
-      <p class="clase-nota">Si Zoom te pide datos: ID <b>${CONFIG.claseZoom.id}</b> · Código <b>${CONFIG.claseZoom.codigo}</b></p>` : `
-      <p class="clase-elige">${cs.length > 1 ? `Elige el día que más te convenga, a las ${CONFIG.claseHora}:` : `A las ${CONFIG.claseHora}:`}</p>
-      <div class="btn-row">
-        ${cs.map((c) => `<a class="btn btn-yellow" data-clase="${c.fin.slice(0, 10)}" href="${waLink(textoClase(c))}" target="_blank" rel="noopener">${c.dia}</a>`).join('')}
-      </div>
-      <p class="clase-nota">${cs.length > 1 ? 'Las dos fechas tienen el mismo contenido. ' : ''}Toca el día y te enviamos el enlace de Zoom por WhatsApp.</p>
-      <div class="clase-grupo">
-        <p><b>¿Temes olvidarte?</b> Únete al grupo: ahí estará el enlace y te avisaremos antes de empezar.</p>
-        <a class="btn btn-wa btn-block" data-grupo href="${CONFIG.claseGrupo}" target="_blank" rel="noopener">Unirme al grupo de WhatsApp</a>
-      </div>
-      <p class="clase-nota">Ese día, desde las 7:00 de la noche, también podrás entrar con un botón en esta misma página.</p>`}
+      <p class="clase-elige">${cs.length > 1 ? 'Dos fechas disponibles, entra en la que más te convenga:' : 'Última fecha disponible:'}</p>
+      <div class="clase-fechas">${cs.map((c) => `<p>📅 <b>${c.dia}</b> · ${CONFIG.claseHora}</p>`).join('')}</div>
+      <p class="clase-nota">Marca los cursos que te interesan y elige tu día al pedir información. Te enviamos el enlace de Zoom por WhatsApp.</p>
     </div>
   </section>`;
 }
@@ -334,14 +318,14 @@ function panelModalidad(mod) {
   <div class="mhero mhero-${mod}">
     <div class="wrap mhero-grid">
       <div>
-        <p class="eyebrow">Vacaciones Digitales STEAM · ${esc(m.etiqueta)}</p>
+        <p class="eyebrow">Vacaciones Digitales STEAM</p>
         <h1>${esc(m.h1)}</h1>
         <p class="lead">${esc(m.lead)}</p>
-        <dl class="facts">${m.datos.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
+        <dl class="facts facts-${m.datos.length}">${m.datos.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
         <div class="mhero-actions">
           ${mod === 'presencial' ? `<a class="chip-btn" href="${CONFIG.mapa}" target="_blank" rel="noopener">📍 Ver ubicación en Google Maps</a>` : ''}
-          <a class="chip-btn chip-switch" href="#${otra}">⇄ Cambiar a ${otra}</a>
-          ${clasesVigentes().length ? `<button class="chip-btn" type="button" data-ir-clase>🎥 Clase informativa: ${fechasClase()}</button>` : ''}
+          <a class="chip-btn chip-switch" href="#${otra}">⇄ Cambiar a ${MODALIDADES[otra].titulo.toLowerCase()}</a>
+          ${clasesVigentes().length ? `<button class="chip-btn" type="button" data-ir-clase>🎥 Clase demostrativa gratis: ${fechasClase()}</button>` : ''}
         </div>
       </div>
       <img class="mhero-mascot" src="${m.mascota}" alt="" width="640" height="640">
@@ -349,18 +333,18 @@ function panelModalidad(mod) {
   </div>
 
   <div class="wrap price-strip">
-    <p class="kicker">Promo vacaciones de enero</p>
     <h2>Mientras más cursos, pagas menos por cada uno</h2>
     <ul class="prices prices-compact">${preciosHTML()}</ul>
     <p class="factura">🧾 <b>Todo pago es facturado.</b></p>
-    <p class="fine-left">Vale para un mismo niño o para hermanos, primos y amigos que se inscriban juntos. Pueden elegir cursos distintos y mezclar online y presencial.</p>
+    <p class="fine-left">Vale para un mismo niño o para hermanos, primos y amigos que se inscriban juntos. Pueden elegir cursos distintos y mezclar virtual y presencial.</p>
   </div>
 
   <div class="wrap block block-tight">
     <div class="section-head">
       <p class="kicker">Paso 1 · Elige los cursos</p>
-      <h2>${m.cursos.length} cursos ${mod === 'online' ? 'online' : 'presenciales'} para enero</h2>
-      <p class="section-lead">Mira el video, revisa el horario y agrégalo a tu pre-reserva. No te compromete a nada. ${esc(m.necesita)}</p>
+      <h2>${m.cursos.length} ${m.tituloCursos}</h2>
+      <p class="section-lead">Mira el video, revisa el horario y marca los cursos que te interesan.</p>
+      <p class="requisito">${m.necesita}</p>
     </div>
     ${m.grupos ? `
     <div class="grupo-nav">${m.grupos.map((g) => `<button type="button" data-ir-grupo="${g.id}">${g.emoji} ${g.corto} (${g.cursos.length})</button>`).join('')}</div>
@@ -371,7 +355,7 @@ function panelModalidad(mod) {
     ${claseHTML()}
     <a class="switch-card" href="#${otra}">
       <span aria-hidden="true">${MODALIDADES[otra].emoji}</span>
-      <span><small>¿Prefieres otra modalidad?</small><b>Ver cursos ${otra === 'online' ? 'online por Zoom' : 'presenciales en La Paz'}</b></span>
+      <span><small>¿Prefieres otra modalidad?</small><b>Ver cursos ${otra === 'online' ? 'virtuales por Zoom' : 'presenciales en La Paz'}</b></span>
       <span aria-hidden="true">⇄</span>
     </a>
   </div>
@@ -385,20 +369,23 @@ function panelModalidad(mod) {
           <h2>Lo que recibe tu hijo con la inscripción</h2>
         </div>
       </div>
-      <ul class="perks">
+      <ul class="perks perks-${mod}">
         <li><i aria-hidden="true">${ICONOS.video}</i><b>${mod === 'online' ? 'En vivo y grabadas' : 'Clases grabadas'}</b><span>${mod === 'online' ? 'Las clases son en vivo por Zoom, con el profesor. Además, cada una queda en una lista de YouTube para los inscritos: si falta un día, la ve cuando pueda.' : 'Cada clase se sube a una lista de YouTube para los inscritos. Si falta un día, la ve cuando pueda.'}</span></li>
-        <li><i aria-hidden="true">${ICONOS.diploma}</i><b>Certificado</b><span>Al terminar recibe su certificado por las 9 horas de formación del curso.</span></li>
+        <li><i aria-hidden="true">${ICONOS.diploma}</i><b>Certificado ${mod === 'online' ? 'digital' : 'impreso'}</b><span>Al terminar recibe su certificado ${mod === 'online' ? 'digital' : 'impreso'} por las 9 horas de formación.</span></li>
         <li><i aria-hidden="true">${ICONOS.chat}</i><b>Seguimiento</b><span>Tomamos asistencia, te avisamos si no llegó y tienes un grupo de WhatsApp con el equipo.</span></li>
         <li><i aria-hidden="true">${ICONOS.trofeo}</i><b>Proyecto propio</b><span>Aprenden haciendo: cada curso termina con un proyecto creado por tu hijo.</span></li>
+        ${mod === 'online' ? `<li><i aria-hidden="true">${ICONOS.programas}</i><b>Programas listos</b><span>Al inscribirse, te enviamos por WhatsApp los instaladores que necesita su curso y te ayudamos si tienes dudas.</span></li>` : ''}
+        <li class="perk-regalo"><i aria-hidden="true">${ICONOS.regalo}</i><b>Curso gratis de Diseño 3D</b><span>Al inscribirse en uno o más cursos, lo recibe automáticamente.</span></li>
       </ul>
       <div class="raffle">
         <div class="raffle-imgs">
+          <img class="raffle-robux" src="assets/robux.webp" alt="Gift card de Robux para Roblox" width="600" height="898" loading="lazy">
           <img src="assets/kit-escena.webp" alt="Kit armable estilo Lego de Minecraft, armado" width="900" height="601" loading="lazy">
           <img src="assets/kit-caja.webp" alt="Caja del kit armable estilo Lego de Minecraft" width="900" height="600" loading="lazy">
         </div>
         <div>
-          <h3>🎉 Participa en el sorteo</h3>
-          <p>Todos los inscritos entran al sorteo de <b>gift cards de Robux</b> y <b>kits armables estilo Lego</b>.</p>
+          <h3>🎉 Participa en nuestra dinámica</h3>
+          <p>Todos los inscritos participan y pueden ganar <b>gift cards de Robux</b>, <b>kits armables estilo Lego</b> y <b>medias becas</b> para nuestros cursos.</p>
         </div>
       </div>
       <div class="gift">
@@ -406,7 +393,7 @@ function panelModalidad(mod) {
         <div>
           <span class="pill pill-yellow">🎁 Gratis con cualquier curso</span>
           <h3>Curso de Diseño 3D con Tinkercad</h3>
-          <p>Todos los inscritos, online o presenciales, reciben automáticamente un curso online de diseño 3D: aprenden a crear objetos en tres dimensiones a partir de figuras simples.</p>
+          <p>Es virtual, para todos los inscritos: aprenden a crear objetos en tres dimensiones a partir de figuras simples.</p>
         </div>
       </div>
     </div>
@@ -416,16 +403,16 @@ function panelModalidad(mod) {
     <div class="wrap closing-grid">
       <img src="assets/pj/e-celulares.webp" alt="" width="900" height="532" loading="lazy">
       <div>
-        <p class="kicker kicker-light">Paso 2 · Pre-reserva sin compromiso</p>
-        <h2>Envía tu pre-reserva por WhatsApp</h2>
-        <p>Así sabemos qué cursos te interesan y nuestro coordinador se contacta contigo para resolver tus dudas. Si te decides, recién ahí formalizamos la reserva.</p>
+        <p class="kicker kicker-light">Paso 2 · Pide información</p>
+        <h2>Envíanos tu lista por WhatsApp</h2>
+        <p>Así sabemos qué cursos te interesan y nuestro coordinador resuelve tus dudas por el mismo chat, sin ningún compromiso.</p>
         <div class="btn-row" data-closing-cta></div>
       </div>
     </div>
   </div>`;
 }
 
-/* ---------- pre-reserva: cálculo, avisos y mensaje ---------- */
+/* ---------- lista de interés: cálculo, avisos y mensaje ---------- */
 // Días en que dos cursos se cruzan, aunque sea solo una parte de la clase.
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const minutos = (hora) => hora.split('–').map((t) => { const [h, m] = t.trim().split(':').map(Number); return h * 60 + m; });
@@ -486,7 +473,7 @@ function mensaje() {
   });
   return [
     '¡Hola, Elemental! 👋',
-    'Quiero hacer una *pre-reserva* (sin compromiso) para los *cursos vacacionales de enero* 🚀',
+    'Quiero información de estos *cursos vacacionales de enero* 🚀',
     `📅 *Inicio:* ${CONFIG.inicio}`,
     ...(notaMartes() ? [`     ${notaMartes()}`] : []),
     '',
@@ -498,11 +485,15 @@ function mensaje() {
     '',
     `🙋 Papá, mamá o tutor: ${estado.tutor.trim()}`,
     ...estado.hijos.map((h) => `🧒 Estudiante: ${h.n.trim()}${h.e ? ` · ${h.e} años` : ''}`),
+    ...(claseElegida() ? [`🎥 Clase demostrativa: ${claseElegida().toLowerCase()}, ${CONFIG.claseHora}`] : []),
     ...(origen ? [`📍 Vengo de: ${origen}`] : []),
     '',
     'Quedo a la espera de su contacto. ¡Gracias! 😊',
   ].join('\n');
 }
+
+// Día elegido para la clase demostrativa (opcional); si la fecha ya pasó, no cuenta.
+const claseElegida = () => (clasesVigentes().some((c) => c.dia === estado.clase) ? estado.clase : '');
 
 const EDADES = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 
@@ -513,10 +504,10 @@ function cuerpoReserva() {
     return `
     <div class="empty">
       <img src="assets/pj/e-tati-cartel.webp" alt="" width="443" height="800">
-      <h3>Tu pre-reserva está vacía</h3>
-      <p>Agrega los cursos que te interesen y aquí verás el total con tu descuento. No te compromete a nada.</p>
+      <h3>Tu lista está vacía</h3>
+      <p>Toca «¡Me interesa!» en los cursos que te gusten y aquí verás el total con tu descuento.</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="#online" data-close-cart>💻 Cursos online</a>
+        <a class="btn btn-primary" href="#online" data-close-cart>💻 Cursos virtuales</a>
         <a class="btn btn-navy" href="#presencial" data-close-cart>🏫 Cursos presenciales</a>
       </div>
     </div>`;
@@ -527,7 +518,7 @@ function cuerpoReserva() {
   return `
   <div class="sin-compromiso">
     <b>🤝 Sin ningún compromiso</b>
-    <p>Esta pre-reserva no te obliga a inscribirte ni a pagar. Le llega a nuestro coordinador para saber qué cursos te interesan y contactarte. Si te decides, ahí formalizan la reserva.</p>
+    <p>Solo estás pidiendo información: no te inscribes ni pagas nada. Nuestro coordinador te responde por WhatsApp.</p>
   </div>
   <ul class="lines">
     ${ls.map((l) => `
@@ -577,6 +568,11 @@ function cuerpoReserva() {
       ${i > 0 ? `<button class="link-btn" type="button" data-quitar-hijo="${i}">Quitar</button>` : ''}
     </div>`).join('')}
     ${estado.hijos.length < 5 ? '<button class="link-btn" type="button" data-otro-hijo>+ Agregar otro niño o niña</button>' : ''}
+    ${clasesVigentes().length ? `
+    <div class="field dia-clase" role="group" aria-label="Clase demostrativa gratuita, opcional">
+      <span>¿Quieren participar en la clase demostrativa gratuita? <i>(opcional)</i></span>
+      <div>${clasesVigentes().map((c) => `<button type="button" data-dia-clase="${c.dia}" aria-pressed="${claseElegida() === c.dia}"><b>${c.dia}</b><small>${CONFIG.claseHora} · por Zoom</small></button>`).join('')}</div>
+    </div>` : ''}
     <p class="field-error" data-error hidden></p>
   </div>
 
@@ -586,13 +582,13 @@ function cuerpoReserva() {
   </details>
 
   <button class="btn btn-wa btn-block btn-big" type="button" data-send>
-    Enviar la pre-reserva <span aria-hidden="true">→</span>
+    Pedir información por WhatsApp <span aria-hidden="true">→</span>
   </button>
   <p class="fine">Se abrirá tu WhatsApp con el mensaje listo: solo presiona enviar. Nuestro coordinador te responde por el mismo chat.</p>
-  <button class="link-btn" type="button" data-vaciar>🗑️ Vaciar pre-reserva</button>`;
+  <button class="link-btn" type="button" data-vaciar>🗑️ Vaciar mi lista</button>`;
 }
 
-/* ---------- pintar todo lo que depende de la pre-reserva ---------- */
+/* ---------- pintar todo lo que depende de la lista de interés ---------- */
 function pintar() {
   const n = totalCupos();
 
@@ -600,19 +596,18 @@ function pintar() {
     const k = el.dataset.foot;
     const cant = estado.items[k] || 0;
     el.innerHTML = cant
-      ? `<div class="added"><span>En tu pre-reserva</span>
+      ? `<div class="added"><span>En tu lista</span>
            <div class="qty"><button type="button" data-step="-1" data-k="${k}" aria-label="Quitar un cupo">−</button><output>${cant}</output><button type="button" data-step="1" data-k="${k}" aria-label="Agregar un cupo">+</button></div>
          </div>
-         <button class="btn btn-wa btn-block" type="button" data-open-cart>Ver mi pre-reserva</button>`
-      : `<div class="from"><b>${bs(CONFIG.precios[0])}</b><span>por curso</span><small>· ${bs(PRECIO_MIN)} c/u llevando ${MAX_TRAMO} o más</small></div>
-         <button class="btn btn-primary btn-block" type="button" data-add="${k}">+ Agregar a mi pre-reserva</button>`;
+         <button class="btn btn-wa btn-block" type="button" data-open-cart>Ver mi lista</button>`
+      : `<button class="btn btn-primary btn-block" type="button" data-add="${k}">¡Me interesa!</button>`;
     el.closest('.course').classList.toggle('is-added', cant > 0);
   });
 
   $$('[data-closing-cta]').forEach((el) => {
     const consulta = `<a class="btn btn-ghost" href="${waLink(textoConsulta())}" target="_blank" rel="noopener">💬 Tengo una consulta</a>`;
     el.innerHTML = n
-      ? `<button class="btn btn-wa" type="button" data-open-cart>Revisar y enviar mi pre-reserva</button>${consulta}`
+      ? `<button class="btn btn-wa" type="button" data-open-cart>Revisar mi lista y pedir información</button>${consulta}`
       : `<a class="btn btn-yellow" href="#${el.closest('[data-panel]').dataset.panel}" data-to-courses>↑ Elegir cursos</a>${consulta}`;
   });
 
@@ -649,7 +644,7 @@ function contarVista(nombre) {
 
 /* ---------- navegación por pestañas ---------- */
 const PESTANAS = ['inicio', 'online', 'presencial', 'nosotros'];
-const ALIAS = { elemental: 'nosotros', '': 'inicio' };
+const ALIAS = { elemental: 'nosotros', virtual: 'online', '': 'inicio' };
 function mostrar(nombre, subir = true) {
   nombre = ALIAS[nombre] ?? nombre;
   if (!PESTANAS.includes(nombre)) nombre = 'inicio';
@@ -688,9 +683,6 @@ function errorReserva(texto, campo) {
 document.addEventListener('click', (e) => {
   const el = e.target.closest('button, a');
   if (!el) return;
-  if (el.dataset.clase) { contarEvento(`clase-informativa-${el.dataset.clase}`, 'Pidió enlace de la clase informativa'); return; }
-  if (el.hasAttribute('data-grupo')) { contarEvento('grupo-clase-informativa', 'Abrió el grupo de WhatsApp de la clase informativa'); return; }
-  if (el.dataset.zoom) { contarEvento(`entro-zoom-${el.dataset.zoom}`, 'Entró al Zoom de la clase informativa'); return; }
   if (el.dataset.irGrupo) { $(`#grupo-${el.dataset.irGrupo}`).scrollIntoView({ block: 'start' }); return; }
   if (el.dataset.irCurso) {
     // Cambia de pestaña y baja hasta la tarjeta del curso.
@@ -725,12 +717,20 @@ document.addEventListener('click', (e) => {
     cambiar(el.dataset.add, 1);
     contarEvento(`agregar-${el.dataset.add}`, 'Agregó curso a la reserva');
     const n = totalCupos();
-    toast(n === 1 ? '✅ Agregado a tu pre-reserva, sin compromiso' : `✅ Agregado · ahora cada curso te sale a ${bs(precioPor(n))}`);
+    toast(n === 1 ? '✅ Agregado a tu lista' : `✅ Agregado a tu lista · cada curso te sale a ${bs(precioPor(n))}`);
     return;
   }
   if (el.dataset.step) { cambiar(el.dataset.k, Number(el.dataset.step)); return; }
   if (el.hasAttribute('data-open-cart')) { contarEvento('abrir-reserva', 'Abrió su reserva'); if (!dialogo.open) dialogo.showModal(); return; }
   if (el.hasAttribute('data-close-cart')) { dialogo.close(); return; }
+  if (el.dataset.diaClase) {
+    // Tocar otra vez el mismo día lo quita: la pregunta es opcional.
+    const dia = el.dataset.diaClase;
+    estado.clase = estado.clase === dia ? '' : dia;
+    $$('[data-dia-clase]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.diaClase === estado.clase)));
+    guardar(); actualizarVistaPrevia();
+    return;
+  }
   if (el.hasAttribute('data-otro-hijo')) {
     estado.hijos.push({ n: '', e: '' }); guardar(); pintar();
     $(`[data-hijo="${estado.hijos.length - 1}"]`).focus();
@@ -738,7 +738,7 @@ document.addEventListener('click', (e) => {
   }
   if (el.dataset.quitarHijo) { estado.hijos.splice(Number(el.dataset.quitarHijo), 1); guardar(); pintar(); return; }
   if (el.hasAttribute('data-vaciar')) {
-    if (window.confirm('¿Deseas eliminar todos los cursos de tu pre-reserva?')) {
+    if (window.confirm('¿Deseas quitar todos los cursos de tu lista?')) {
       estado.items = {}; guardar(); pintar();
     }
     return;
@@ -750,7 +750,8 @@ document.addEventListener('click', (e) => {
     if (sinNombre >= 0) return errorReserva('Escribe el nombre de tu hijo o hija.', $(`[data-hijo="${sinNombre}"]`));
     const sinEdad = estado.hijos.findIndex((h) => !h.e);
     if (sinEdad >= 0) return errorReserva('Elige la edad de tu hijo o hija.', $(`[data-edad="${sinEdad}"]`));
-    contarEvento('reserva-enviada', 'Envió pre-reserva por WhatsApp');
+    if (claseElegida()) contarEvento(`clase-demostrativa-${claseElegida().split(' ')[1]}`, `Quiere la clase demostrativa: ${claseElegida()}`);
+    contarEvento('reserva-enviada', 'Pidió información por WhatsApp');
     window.open(waLink(mensaje()), '_blank', 'noopener');
   }
 });
@@ -779,19 +780,9 @@ $$('[data-clase-info]').forEach((el) => { el.innerHTML = claseHTML(); });
 function avisoClase() {
   const el = $('[data-clase-aviso]');
   el.hidden = !clasesVigentes().length;
-  if (!el.hidden) $('span', el).innerHTML = claseAbierta() ? '<b>La clase informativa es hoy.</b> Entra aquí' : `Clase informativa por Zoom: <b>${fechasClase()}</b>`;
+  if (!el.hidden) $('span', el).innerHTML = `Clase demostrativa gratis: <b>${fechasClase()}</b>`;
 }
 avisoClase();
-// Si alguien deja la página abierta, el botón de Zoom aparece (y se va) sin recargar.
-const momentoClase = () => `${clasesVigentes().length}${claseAbierta() ? 'abierta' : ''}`;
-let momento = momentoClase();
-setInterval(() => {
-  if (momentoClase() === momento) return;
-  momento = momentoClase();
-  $$('.clase').forEach((el) => { el.outerHTML = claseHTML(); });
-  if (!clasesVigentes().length) $$('.chip-btn[data-ir-clase]').forEach((el) => el.remove());
-  avisoClase();
-}, 20000);
 $$('[data-nuevos]').forEach((el) => { el.innerHTML = nuevosHTML(); });
 $$('[data-prices]').forEach((el) => { el.innerHTML = preciosHTML(); });
 $$('[data-wa-consulta]').forEach((el) => { el.href = waLink(textoConsulta()); });
