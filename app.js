@@ -25,7 +25,7 @@ const MJS = 'Martes, jueves y sábado';
 const CURSOS = {
   minecraft: {
     nombre: 'Programación con Minecraft Education', corto: 'Minecraft Education',
-    nivel: 'Básico / intermedio', edadMin: 8, dias: LMV, hora: '11:00 – 12:30',
+    nivel: 'Básico / intermedio', edadMin: 8, edadMax: 15, dias: LMV, hora: '11:00 – 12:30',
     color: '#2E9E3F', video: 'DbpY-ljkIgY', img: 'assets/cursos/minecraft.webp',
     desc: 'Aprenden a programar desde cero dentro de los mundos de Minecraft: le dan órdenes a su «Agente» para que construya, mine y resuelva retos por ellos.',
     logro: 'Automatizan grandes construcciones con un solo comando.',
@@ -33,7 +33,7 @@ const CURSOS = {
   },
   mcreator: {
     nombre: 'Creación de mods para Minecraft con MCreator', corto: 'Mods con MCreator',
-    nivel: 'Básico', edadMin: 8, dias: LMV, hora: '15:00 – 16:30',
+    nivel: 'Básico', edadMin: 10, dias: LMV, hora: '15:00 – 16:30',
     color: '#1F4FBF', video: 'hltRsYg3JiU', img: 'assets/cursos/mcreator.webp',
     desc: 'Dejan de usar mods de otros y hacen los suyos: diseñan bloques, herramientas, armaduras y criaturas, y programan cómo se comportan dentro del juego.',
     logro: 'Terminan con su propio mod: objetos, un bioma y una criatura creados por ellos.',
@@ -41,27 +41,51 @@ const CURSOS = {
   },
   roblox: {
     nombre: 'Programación de videojuegos con Roblox Studio', corto: 'Roblox Studio',
-    nivel: 'Básico / intermedio', edadMin: 8, dias: MJS, hora: '11:00 – 12:30',
+    nivel: 'Básico / intermedio', edadMin: 10, dias: MJS, hora: '11:00 – 12:30',
     color: '#E11D2E', video: 'oufphkJkNjY', img: 'assets/cursos/roblox.webp',
     desc: 'No es un curso para jugar Roblox: es para crear juegos. Modelan escenarios en 3D y programan con Lua las trampas, plataformas y mecánicas de su propio mundo.',
     logro: 'Publican su juego en Roblox para que sus amigos lo jueguen.',
     clases: ['Introducción a Roblox Studio', 'Modelado 3D y efectos visuales', 'Generación de terrenos', 'Introducción a la programación con Lua', 'Sentencias cíclicas', 'Publicación del juego en Internet'],
   },
   python: {
-    nombre: 'Programación con Python', corto: 'Python',
+    nombre: 'Programación con Python inicial', corto: 'Python inicial',
     nivel: 'Básico', edadMin: 12, dias: LMV, hora: '17:00 – 18:30',
     color: '#17889A', video: 'ir0nZneDBwA', img: 'assets/cursos/python.webp',
     desc: 'Su primer lenguaje de programación «de verdad», uno de los más usados en el mundo. Escriben código real y lo ven funcionar desde la primera clase.',
     logro: 'Crean calculadoras y pequeños juegos de preguntas con su propio código.',
     clases: ['Introducción a Python y entorno de trabajo', 'Tipos de datos', 'Entrada de datos con input()', 'Condicionales if, else y elif', 'Bucles for y while', 'Listas y funciones'],
   },
-  unity: {
-    nombre: 'Programación de videojuegos con Unity', corto: 'Unity',
-    nivel: 'Básico', edadMin: 12, dias: MJS, hora: '15:00 – 16:30',
-    color: '#E07A0C', video: 'UlBRMi-rAoY', img: 'assets/cursos/unity.webp',
-    desc: 'El motor con el que se hacen videojuegos profesionales. Arman un juego 2D de plataformas y lo programan de forma visual, conectando nodos en lugar de escribir código.',
-    logro: 'Exportan un juego 2D con menú y niveles, listo para compartir.',
-    clases: ['Introducción a Unity y su entorno de trabajo', 'Personajes, escenarios y capas en 2D', 'Programación visual con Script Machine', 'Físicas y sentencias de control', 'Varias escenas y menús', 'Planificación y exportación del juego'],
+  chatbot: {
+    nombre: 'Programación de chatbot con Python', corto: 'Chatbot con Python', nuevo: true,
+    nivel: 'Básico', edadMin: 12, dias: MJS, hora: '15:00 – 16:30', horaPresencial: '17:00 – 18:30',
+    color: '#0B7FC4', video: 'ZkfEHVydbZ4', img: 'assets/cursos/chatbot.webp',
+    desc: 'Pasan de usar chatbots a crear el suyo: programan en Python un asistente que entiende mensajes, responde preguntas y conversa sobre el tema que ellos elijan.',
+    logro: 'Presentan su propio asistente virtual, con nombre, temática y página web.',
+    clases: ['Introducción a Python y mi primer chatbot', 'Condicionales y respuestas automáticas', 'Ciclos y conversaciones interactivas', 'Funciones y personalización del chatbot', 'Interfaces web con Streamlit', 'Integración de mi propio asistente virtual'],
+  },
+  videojuegosia: {
+    nombre: 'Creación de videojuegos con IA', corto: 'Videojuegos con IA', nuevo: true,
+    edadMin: 14, edadTexto: '14 años en adelante', dias: MJS, hora: '17:00 – 18:30',
+    color: '#7B3FB5', video: 'uhZ3wmZBMDo', img: 'assets/cursos/videojuegos-ia.webp',
+    desc: 'Trabajan como desarrolladores: usan inteligencia artificial, con Antigravity y Claude, para crear un videojuego con enemigos, niveles, sonido y récords.',
+    logro: 'Publican su videojuego en la web y lo presentan en un Demo Day.',
+    clases: ['Prototipo jugable con IA y Game Loop', 'Físicas, colisiones y control del jugador', 'Enemigos, estados y dificultad', 'Gráficos, animaciones, audio y menús', 'Diseño de niveles y guardado de récords', 'Pulido final, publicación web y Demo Day'],
+  },
+  microbit: {
+    nombre: 'Robótica con micro:bit', corto: 'Robótica con micro:bit', nuevo: true,
+    nivel: 'Básico', edadMin: 8, edadMax: 11, dias: MJS, hora: '15:00 – 16:30',
+    color: '#1559D6', video: 'xiay_C_gSPU', img: 'assets/cursos/microbit.webp',
+    desc: 'Su primer paso en la robótica: programan por bloques una pequeña computadora que siente su entorno y responde con luces, imágenes y sonidos. No necesitan experiencia.',
+    logro: 'Diseñan y presentan en equipo una solución para su colegio.',
+    clases: ['Insignia digital interactiva', 'Dado electrónico y juego de decisiones', 'Estación de observación ambiental escolar', 'Luz amiga de la fauna: protección de tortugas', 'Contador de biodiversidad escolar', 'Desafío Do Your :Bit: una solución para mi colegio'],
+  },
+  arduino: {
+    nombre: 'Robótica creativa con Arduino', corto: 'Robótica con Arduino', nuevo: true,
+    nivel: 'Básico', edadMin: 12, dias: MJS, hora: '16:45 – 18:15',
+    color: '#12803F', video: 'M9odQKoHx3c', img: 'assets/cursos/arduino.webp',
+    desc: 'Arman circuitos de verdad y los programan con Arduino Uno: empiezan con luces LED y avanzan hasta sensores, motores y sistemas automáticos. No necesitan experiencia.',
+    logro: 'Terminan seis proyectos hechos con sus propias manos.',
+    clases: ['Semáforo y cruce de semáforos', 'Dado electrónico', 'Invernadero automatizado', 'Alcoholímetro educativo', 'Basurero automatizado', 'Caseta de peajes'],
   },
   lego: {
     nombre: 'Robótica con Lego', corto: 'Robótica con Lego',
@@ -73,7 +97,7 @@ const CURSOS = {
   },
   mbot: {
     nombre: 'Robótica con mBot', corto: 'Robótica con mBot',
-    nivel: 'Básico', edadMin: 8, edadMax: 14, dias: LMV, hora: '11:00 – 12:30',
+    nivel: 'Básico', edadMin: 10, edadMax: 14, dias: LMV, hora: '11:00 – 12:30',
     color: '#2447A8', video: '5QEtL1sIUH4', img: 'assets/cursos/mbot.webp',
     desc: 'Conocen por dentro un robot educativo y lo programan por bloques: controlan sus ruedas, luces y sonidos, y le enseñan a «sentir» lo que tiene alrededor.',
     logro: 'Su robot esquiva obstáculos, sigue una línea y compite en mini sumo.',
@@ -87,7 +111,7 @@ const MODALIDADES = {
     h1: 'Cursos vacacionales de enero online',
     lead: 'Clases en vivo por Zoom con profesor, desde casa. Para estudiantes de toda Bolivia.',
     mascota: 'assets/pj/e-tati.webp',
-    cursos: ['minecraft', 'mcreator', 'roblox', 'python', 'unity'],
+    cursos: ['chatbot', 'videojuegosia', 'minecraft', 'mcreator', 'roblox', 'python'],
     datos: [
       ['Inicio', 'Lunes 11 de enero'],
       ['Duración', '2 semanas · 3 clases por semana'],
@@ -100,8 +124,8 @@ const MODALIDADES = {
     titulo: 'Presencial', emoji: '🏫', etiqueta: 'Modalidad presencial',
     h1: 'Cursos vacacionales de enero presenciales en La Paz',
     lead: 'Clases en nuestras aulas de la Av. 6 de Agosto, con el profesor al lado. Solo en la ciudad de La Paz.',
-    mascota: 'assets/pj/p10.webp',
-    cursos: ['minecraft', 'mcreator', 'roblox', 'lego', 'mbot', 'python'],
+    mascota: 'assets/pj/e-lumo-mbot.webp',
+    cursos: ['microbit', 'arduino', 'chatbot', 'videojuegosia', 'minecraft', 'mcreator', 'roblox', 'lego', 'mbot', 'python'],
     datos: [
       ['Inicio', 'Lunes 11 de enero'],
       ['Duración', '2 semanas · 3 clases por semana'],
@@ -123,7 +147,9 @@ const MAX_TRAMO = CONFIG.precios.length;
 const PRECIO_MIN = CONFIG.precios[MAX_TRAMO - 1];
 // api.whatsapp.com conserva los emojis; wa.me a veces los cambia por «?»
 const waLink = (texto) => `https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(texto)}`;
-const edadTexto = (c) => `${c.edadMin} a ${c.edadMax || 17} años`;
+// Un curso puede tener otra hora en presencial (horaPresencial).
+const horaDe = (c, mod) => (mod === 'presencial' && c.horaPresencial) || c.hora;
+const edadTexto = (c) => c.edadTexto || `${c.edadMin} a ${c.edadMax || 17} años`;
 
 /* ---------- estado de la pre-reserva ---------- */
 const CLAVE = 'elemental-vacacional-reserva-enero';
@@ -226,11 +252,11 @@ function tarjeta(mod, id) {
   <article class="course" style="--c:${c.color}" data-course="${k}">
     ${portada(c.img, c.video, c.nombre)}
     <div class="course-body">
-      <p class="course-level">${esc(c.nivel)} · ${esc(edadTexto(c))}</p>
+      <p class="course-level">${c.nuevo ? '<span class="nuevo-tag">Nuevo</span>' : ''}${c.nivel ? `${esc(c.nivel)} · ` : ''}${esc(edadTexto(c))}</p>
       <h3>${esc(c.nombre)}</h3>
       <dl class="when">
         <div><dt>📆 Días</dt><dd>${esc(c.dias)}</dd></div>
-        <div><dt>⏰ Hora</dt><dd>${esc(c.hora)}</dd></div>
+        <div><dt>⏰ Hora</dt><dd>${esc(horaDe(c, mod))}</dd></div>
       </dl>
       <p class="course-desc">${esc(c.desc)}</p>
       <p class="course-goal"><b>🏁 Al terminar:</b> ${esc(c.logro)}</p>
@@ -283,14 +309,19 @@ function claseHTML() {
 }
 
 // Aviso de los cursos nuevos: se muestra en el inicio y en las dos modalidades.
-function nuevosHTML(titulo = '3 cursos nuevos para enero') {
+function nuevosHTML() {
+  const ids = Object.keys(CURSOS).filter((id) => CURSOS[id].nuevo);
+  const donde = (id) => Object.keys(MODALIDADES).filter((m) => MODALIDADES[m].cursos.includes(id));
   return `
-  <section class="nuevos" aria-label="Cursos nuevos en construcción">
-    <div class="nuevos-img"><img src="assets/construccion.webp" alt="Los personajes de Elemental con cascos, construyendo los cursos nuevos" width="1280" height="712" loading="lazy"></div>
+  <section class="nuevos" aria-label="Cursos nuevos">
+    <div class="nuevos-img"><img src="assets/pj/e-cohete.webp" alt="Lumo despegando en un cohete" width="900" height="892" loading="lazy"></div>
     <div class="nuevos-txt">
-      <span class="obra">🚧 En construcción</span>
-      <h2>${titulo}</h2>
-      <p>Los estamos preparando. Muy pronto te contamos cuáles son.</p>
+      <span class="obra">🚀 Recién llegados</span>
+      <h2>${ids.length} cursos nuevos para enero</h2>
+      <ul class="nuevos-lista">
+        ${ids.map((id) => `<li><b>${esc(CURSOS[id].corto)}</b><small>${esc(edadTexto(CURSOS[id]))}</small>
+          <span>${donde(id).map((m) => `<button type="button" data-ir-curso="${m}:${id}" aria-label="Ver ${esc(CURSOS[id].corto)} ${MODALIDADES[m].titulo.toLowerCase()}">${MODALIDADES[m].titulo}</button>`).join('')}</span></li>`).join('')}
+      </ul>
     </div>
   </section>`;
 }
@@ -333,7 +364,6 @@ function panelModalidad(mod) {
     </div>
     <div class="courses">${m.cursos.map((id) => tarjeta(mod, id)).join('')}</div>
     ${claseHTML()}
-    ${nuevosHTML(mod === 'online' ? '2 cursos online nuevos para enero' : '3 cursos presenciales nuevos para enero')}
     <a class="switch-card" href="#${otra}">
       <span aria-hidden="true">${MODALIDADES[otra].emoji}</span>
       <span><small>¿Prefieres otra modalidad?</small><b>Ver cursos ${otra === 'online' ? 'online por Zoom' : 'presenciales en La Paz'}</b></span>
@@ -344,7 +374,7 @@ function panelModalidad(mod) {
   <div class="band">
     <div class="wrap block">
       <div class="perks-head">
-        <img src="assets/pj/e-abrazo.webp" alt="" width="900" height="832" loading="lazy">
+        <img src="assets/pj/e-saltos.webp" alt="" width="900" height="564" loading="lazy">
         <div>
           <p class="kicker">Incluido en todos los cursos</p>
           <h2>Lo que recibe tu hijo con la inscripción</h2>
@@ -393,7 +423,7 @@ function panelModalidad(mod) {
 /* ---------- pre-reserva: cálculo, avisos y mensaje ---------- */
 function avisoHorario(ls) {
   const porHora = {};
-  ls.forEach((l) => { const h = `${l.curso.dias} · ${l.curso.hora}`; (porHora[h] = porHora[h] || []).push(l); });
+  ls.forEach((l) => { const h = `${l.curso.dias} · ${horaDe(l.curso, l.mod)}`; (porHora[h] = porHora[h] || []).push(l); });
   return Object.entries(porHora)
     .filter(([, g]) => g.length > 1)
     .map(([h, g]) => `<b>${g.map((l) => `${esc(l.curso.corto)} (${MODALIDADES[l.mod].titulo.toLowerCase()})`).join(' y ')}</b> son a la misma hora: ${esc(h.toLowerCase())}. Está bien si son para niños distintos.`);
@@ -425,7 +455,7 @@ function mensaje() {
     const m = MODALIDADES[l.mod];
     filas.push([
       `${NUM[i] || `${i + 1}.`} *${l.curso.corto}* · ${m.emoji} ${m.titulo}${l.cant > 1 ? ` · ${l.cant} cupos` : ''}`,
-      `     🗓️ ${l.curso.dias} · ⏰ ${l.curso.hora}`,
+      `     🗓️ ${l.curso.dias} · ⏰ ${horaDe(l.curso, l.mod)}`,
     ].join('\n'));
     i++;
   });
@@ -450,7 +480,7 @@ function mensaje() {
   ].join('\n');
 }
 
-const EDADES = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+const EDADES = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, '18 o más'];
 
 function cuerpoReserva() {
   const ls = lineas();
@@ -482,7 +512,7 @@ function cuerpoReserva() {
         <div>
           <span class="pill">${MODALIDADES[l.mod].emoji} ${MODALIDADES[l.mod].titulo}</span>
           <h3>${esc(l.curso.corto)}</h3>
-          <p>${esc(l.curso.dias)} · ${esc(l.curso.hora)}</p>
+          <p>${esc(l.curso.dias)} · ${esc(horaDe(l.curso, l.mod))}</p>
         </div>
         <div class="qty" role="group" aria-label="Cupos para ${esc(l.curso.corto)}">
           <button type="button" data-step="-1" data-k="${l.k}" aria-label="Quitar un cupo">−</button>
@@ -646,6 +676,13 @@ document.addEventListener('click', (e) => {
   if (el.dataset.invitar) { contarEvento(`invitar-mama-${el.dataset.invitar}`, 'Invitó a otra mamá por WhatsApp'); return; }
   if (el.hasAttribute('data-grupo')) { contarEvento('grupo-clase-informativa', 'Abrió el grupo de WhatsApp de la clase informativa'); return; }
   if (el.dataset.zoom) { contarEvento(`entro-zoom-${el.dataset.zoom}`, 'Entró al Zoom de la clase informativa'); return; }
+  if (el.dataset.irCurso) {
+    // Cambia de pestaña y baja hasta la tarjeta del curso.
+    history.pushState(null, '', `#${el.dataset.irCurso.split(':')[0]}`);
+    mostrar(pestanaActual());
+    $(`[data-course="${el.dataset.irCurso}"]`).scrollIntoView({ block: 'start' });
+    return;
+  }
   if (el.hasAttribute('data-ir-clase')) { $('.clase', el.closest('[data-panel]')).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (el.matches('a[href*="api.whatsapp.com"]')) contarEvento(el.hasAttribute('data-wa-flotante') ? 'clic-wa-flotante' : 'clic-consulta-whatsapp', el.hasAttribute('data-wa-flotante') ? 'Clic: botón flotante de WhatsApp' : 'Clic: consulta por WhatsApp');
 
