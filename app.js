@@ -65,8 +65,8 @@ const CURSOS = {
     edadMin: 14, dias: MJS, hora: '17:00 – 18:30', horaPresencial: '15:00 – 16:30',
     color: '#7B3FB5', video: 'uhZ3wmZBMDo', img: 'assets/cursos/videojuegos-ia.webp',
     desc: 'Trabajan como desarrolladores: usan inteligencia artificial, con Antigravity y Claude, para crear un videojuego con enemigos, niveles, sonido y récords.',
-    logro: 'Publican su videojuego en la web y lo presentan en un Demo Day.',
-    clases: ['Prototipo jugable con IA y Game Loop', 'Físicas, colisiones y control del jugador', 'Enemigos, estados y dificultad', 'Gráficos, animaciones, audio y menús', 'Diseño de niveles y guardado de récords', 'Pulido final, publicación web y Demo Day'],
+    logro: 'Publican su videojuego en internet y cualquier persona podrá jugarlo.',
+    clases: ['Prototipo jugable con IA y Game Loop', 'Físicas, colisiones y control del jugador', 'Enemigos, estados y dificultad', 'Gráficos, animaciones, audio y menús', 'Diseño de niveles y guardado de récords', 'Pulido final, publicación en internet y presentación del juego'],
   },
   microbit: {
     nombre: 'Robótica con micro:bit', corto: 'Robótica con micro:bit', nuevo: true,
@@ -341,7 +341,6 @@ function panelModalidad(mod) {
 
   <div class="wrap block block-tight">
     <div class="section-head">
-      <p class="kicker">Paso 1 · Elige los cursos</p>
       <h2>${m.cursos.length} ${m.tituloCursos}</h2>
       <p class="section-lead">Mira el video, revisa el horario y marca los cursos que te interesan.</p>
       <p class="requisito">${m.necesita}</p>
@@ -403,7 +402,6 @@ function panelModalidad(mod) {
     <div class="wrap closing-grid">
       <img src="assets/pj/e-celulares.webp" alt="" width="900" height="532" loading="lazy">
       <div>
-        <p class="kicker kicker-light">Paso 2 · Pide información</p>
         <h2>Envíanos tu lista por WhatsApp</h2>
         <p>Así sabemos qué cursos te interesan y nuestro coordinador resuelve tus dudas por el mismo chat, sin ningún compromiso.</p>
         <div class="btn-row" data-closing-cta></div>
