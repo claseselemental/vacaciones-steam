@@ -280,15 +280,11 @@ function claseHTML() {
   <section class="clase" aria-label="Clase y charla demostrativa gratuita">
     <img class="clase-img" src="assets/pj/e-laptops.webp" alt="Los personajes de Elemental con sus laptops" width="900" height="520" loading="lazy">
     <div>
-      <p class="kicker kicker-light">Clase y charla demostrativa gratuita · Por Zoom</p>
-      <h2>¿No sabes qué curso elegir? Pruébenlos juntos</h2>
-      <ul>
-        <li><b>Para ti:</b> te explicamos los cursos, horarios y precios.</li>
-        <li><b>Para tu hijo:</b> hace un primer ejercicio de cada curso y descubre cuál le gusta más.</li>
-      </ul>
-      <p class="clase-elige">${cs.length > 1 ? 'Dos fechas disponibles, entra en la que más te convenga:' : 'Última fecha disponible:'}</p>
-      <div class="clase-fechas">${cs.map((c) => `<p>📅 <b>${c.dia}</b> · ${CONFIG.claseHora}</p>`).join('')}</div>
-      <p class="clase-nota">Marca los cursos que te interesan y elige tu día al pedir información. Te enviamos el enlace de Zoom por WhatsApp.</p>
+      <h2>¿No sabes qué curso elegir?</h2>
+      <p>Tú y tu hijo pueden participar en una <b>clase demostrativa gratuita</b> por Zoom. Te explicamos los cursos, horarios, precios y ofertas, y tu hijo hace un ejercicio de cada taller para elegir los que más le gusten.</p>
+      <p class="clase-elige">${cs.length > 1 ? 'Tenemos 2 fechas disponibles:' : 'Última fecha disponible:'}</p>
+      <div class="clase-fechas">${cs.map((c) => `<p><b>${c.dia}</b> · ${CONFIG.claseHora}</p>`).join('')}</div>
+      <p class="clase-nota">Elige tu día al pedir información y te enviamos el enlace por WhatsApp.</p>
     </div>
   </section>`;
 }
